@@ -1,0 +1,651 @@
+<title>myOEM CRO Audit</title>
+<style>
+  :root{
+    --bg:#f6f7f9; --surface:#ffffff; --ink:#14181f; --ink-2:#4a5567; --ink-3:#6b7688;
+    --line:#e2e6ec; --line-2:#eef1f5;
+    --brand:#0b7fd4; --brand-ink:#075a97;
+    --crit:#c0392b; --crit-bg:#fdeceb; --crit-line:#f3c4bf;
+    --high:#b5651d; --high-bg:#fdf2e6; --high-line:#f2d7b4;
+    --med:#7a6a12; --med-bg:#fcf8e3; --med-line:#ecdfa8;
+    --good:#1d7a3e; --good-bg:#eaf6ee; --good-line:#bfe3cb;
+    --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif;
+  }
+  @media (prefers-color-scheme:dark){
+    :root:not([data-theme="light"]){
+      --bg:#0f1216; --surface:#171b21; --ink:#e8ecf1; --ink-2:#a9b4c2; --ink-3:#8592a3;
+      --line:#272d36; --line-2:#1f242b;
+      --brand:#4aa8ec; --brand-ink:#8ec8f5;
+      --crit:#ff7a6b; --crit-bg:#2a1614; --crit-line:#4d221d;
+      --high:#e8a75a; --high-bg:#2a1f10; --high-line:#4a3618;
+      --med:#d8c760; --med-bg:#25220f; --med-line:#403a18;
+      --good:#5cc47f; --good-bg:#12241a; --good-line:#1f4029;
+    }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);
+       font-size:16px;line-height:1.62;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:960px;margin:0 auto;padding:0 22px 90px}
+
+  /* ---------- masthead ---------- */
+  .mast{background:linear-gradient(135deg,#0b7fd4,#0a5fa8 58%,#083f73);color:#fff;
+        margin-bottom:34px;padding:52px 0 44px}
+  .mast .wrap{padding-bottom:0}
+  .kicker{font-size:12px;letter-spacing:.16em;text-transform:uppercase;opacity:.82;font-weight:600}
+  .mast h1{margin:.28em 0 .12em;font-size:clamp(30px,5.2vw,46px);line-height:1.1;letter-spacing:-.02em}
+  .mast .sub{font-size:17px;opacity:.9;margin:0 0 22px;max-width:60ch}
+  .meta{display:flex;flex-wrap:wrap;gap:8px 26px;font-size:13.5px;opacity:.9;
+        border-top:1px solid rgba(255,255,255,.22);padding-top:16px}
+  .meta b{font-weight:600}
+
+  /* ---------- blocks ---------- */
+  h2{font-size:25px;letter-spacing:-.015em;margin:52px 0 6px;padding-bottom:9px;border-bottom:2px solid var(--line)}
+  h2 .n{color:var(--ink-3);font-weight:600;font-size:15px;letter-spacing:.1em;display:block;margin-bottom:3px}
+  h3{font-size:18.5px;margin:34px 0 8px;letter-spacing:-.01em}
+  p{margin:0 0 14px}
+  a{color:var(--brand-ink)}
+  .lede{font-size:17.5px;color:var(--ink-2)}
+  ul,ol{margin:0 0 15px;padding-left:22px}
+  li{margin:6px 0}
+  code{font-family:var(--mono);font-size:.87em;background:var(--line-2);
+       border:1px solid var(--line);padding:1px 5px;border-radius:4px}
+
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:22px 24px;margin:18px 0}
+
+  /* ---------- scorecard ---------- */
+  .scores{display:grid;grid-template-columns:repeat(auto-fit,minmax(148px,1fr));gap:12px;margin:22px 0 6px}
+  .score{background:var(--surface);border:1px solid var(--line);border-radius:11px;padding:15px 16px}
+  .score .lab{font-size:12.5px;color:var(--ink-3);text-transform:uppercase;letter-spacing:.07em;font-weight:600}
+  .score .val{font-size:30px;font-weight:700;line-height:1.15;margin-top:5px;letter-spacing:-.02em}
+  .score .note{font-size:13px;color:var(--ink-2);margin-top:2px}
+  .s-crit .val{color:var(--crit)} .s-high .val{color:var(--high)}
+  .s-med .val{color:var(--med)} .s-good .val{color:var(--good)}
+
+  /* ---------- findings ---------- */
+  .find{background:var(--surface);border:1px solid var(--line);border-left-width:5px;
+        border-radius:11px;padding:22px 24px;margin:20px 0}
+  .find.c{border-left-color:var(--crit)} .find.h{border-left-color:var(--high)}
+  .find.m{border-left-color:var(--med)}  .find.g{border-left-color:var(--good)}
+  .find h3{margin-top:0;display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+  .tag{font-size:11px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;
+       padding:3px 9px;border-radius:20px;border:1px solid;white-space:nowrap}
+  .t-c{color:var(--crit);background:var(--crit-bg);border-color:var(--crit-line)}
+  .t-h{color:var(--high);background:var(--high-bg);border-color:var(--high-line)}
+  .t-m{color:var(--med);background:var(--med-bg);border-color:var(--med-line)}
+  .t-g{color:var(--good);background:var(--good-bg);border-color:var(--good-line)}
+  .id{font-family:var(--mono);font-size:12.5px;color:var(--ink-3);font-weight:600}
+
+  .evi{background:var(--line-2);border:1px solid var(--line);border-radius:9px;
+       padding:12px 15px;margin:14px 0;font-size:14.4px}
+  .evi .h{font-size:11.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-3);
+          font-weight:700;margin-bottom:6px}
+  .evi ul{margin:0;padding-left:19px} .evi li{margin:4px 0}
+  .fix{border-left:3px solid var(--good);padding-left:15px;margin:15px 0 4px}
+  .fix .h{font-size:11.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--good);
+          font-weight:700;margin-bottom:5px}
+
+  /* ---------- figures ---------- */
+  figure{margin:20px 0;background:var(--surface);border:1px solid var(--line);
+         border-radius:11px;overflow:hidden}
+  figure img{display:block;width:100%;height:auto}
+  figcaption{font-size:13.5px;color:var(--ink-2);padding:11px 15px;border-top:1px solid var(--line);
+             background:var(--line-2)}
+  figcaption b{color:var(--ink)}
+  .duo{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .duo figure{margin:20px 0 0}
+  @media(max-width:680px){.duo{grid-template-columns:1fr}}
+
+  /* ---------- tables ---------- */
+  .tw{overflow-x:auto;margin:18px 0;border:1px solid var(--line);border-radius:11px;background:var(--surface)}
+  table{border-collapse:collapse;width:100%;font-size:14.5px;min-width:560px}
+  th,td{text-align:left;padding:11px 14px;border-bottom:1px solid var(--line)}
+  th{background:var(--line-2);font-size:12.5px;letter-spacing:.05em;text-transform:uppercase;
+     color:var(--ink-2);font-weight:700}
+  tr:last-child td{border-bottom:0}
+  td.c{white-space:nowrap;font-weight:600}
+  .pri{font-family:var(--mono);font-weight:700;font-size:13px}
+
+  .callout{border:1px solid var(--line);border-radius:11px;padding:16px 20px;margin:20px 0;
+           background:var(--surface);font-size:14.8px;color:var(--ink-2)}
+  .callout b{color:var(--ink)}
+  .callout.warn{background:var(--high-bg);border-color:var(--high-line)}
+
+  .copy{background:var(--surface);border:1px solid var(--line);border-radius:11px;
+        padding:16px 20px;margin:14px 0}
+  .copy .lab{font-size:11.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-3);font-weight:700}
+  .copy .de{font-size:17px;font-weight:600;margin:5px 0 3px;letter-spacing:-.01em}
+  .copy .why{font-size:14px;color:var(--ink-2)}
+  .strike{text-decoration:line-through;color:var(--ink-3);font-weight:400}
+
+  footer{margin-top:64px;padding-top:20px;border-top:1px solid var(--line);
+         font-size:13.5px;color:var(--ink-3)}
+  @media print{
+    body{background:#fff} .mast{background:#0a5fa8!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    .find,.card,figure,.tw{break-inside:avoid}
+  }
+</style>
+
+<header class="mast">
+  <div class="wrap">
+    <div class="kicker">Conversion Rate Optimization Audit</div>
+    <h1>myoem.de</h1>
+    <p class="sub">Where the store loses buyers between the shop window and the order confirmation — and what to change first.</p>
+    <div class="meta">
+      <span><b>Audited:</b> 12 August 2026</span>
+      <span><b>Scope:</b> Home · Category · Product · Cart · Checkout</span>
+      <span><b>Method:</b> Live headless-Chromium session, 1440×900 &amp; 390×844</span>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+
+<h2><span class="n">01</span>Executive summary</h2>
+
+<p class="lede">myOEM has the hard parts of e-commerce already solved. Pricing is sharp, the payment mix is
+excellent, the product pages are genuinely informative, and load times are fast. The losses are almost
+entirely <b>structural</b>: the things that persuade and the things that convert are positioned where
+visitors never reach them, and three separate gates sit between an interested buyer and a completed order.</p>
+
+<p>Four issues account for most of the leak. A consent overlay arrives <b>seconds after the page looks
+ready</b> and swallows clicks. The <b>Add to Cart button is below the fold</b> on both desktop and mobile,
+with a sticky fallback that exists in the code but renders at zero height. The <b>mobile cart</b> shows
+"continue shopping" as its only visible action and hides the checkout button almost a full screen further
+down. And checkout itself is a <b>hard login wall</b> — there is no guest checkout for a €22.99 download.</p>
+
+<div class="scores">
+  <div class="score s-crit"><div class="lab">Critical</div><div class="val">4</div><div class="note">Block or badly delay purchase</div></div>
+  <div class="score s-high"><div class="lab">High</div><div class="val">6</div><div class="note">Persuasion &amp; trust left on the table</div></div>
+  <div class="score s-med"><div class="lab">Medium</div><div class="val">6</div><div class="note">Friction and polish</div></div>
+  <div class="score s-good"><div class="lab">Strengths</div><div class="val">7</div><div class="note">Keep and amplify</div></div>
+</div>
+
+<div class="callout"><b>On numbers:</b> this audit is based on direct observation of the live site, not on
+your analytics. Every measurement below (pixel offsets, timings, element counts) was taken from the real
+pages and is reproducible. Where I reference conversion benchmarks they are external, clearly labelled, and
+used to size a problem — not to predict your specific uplift. The "expected impact" ratings are judgement,
+not forecast. Section 07 lists what to instrument so the next pass can be measured rather than estimated.</div>
+
+<h2><span class="n">02</span>What is already working</h2>
+
+<p>These are real competitive assets. Several of the recommendations below are about
+<em>relocating</em> them rather than creating anything new.</p>
+
+<div class="find g">
+  <h3><span class="tag t-g">Strengths</span></h3>
+  <ul>
+    <li><b>Payment coverage is best-in-class for the segment</b> — Amazon Pay, PayPal, Google Pay, Apple Pay, Klarna, Rechnung, Vorkasse/Überweisung and credit card, all displayed as recognisable logos in the buy box.</li>
+    <li><b>Express checkout exists</b> — "Direkt zu PayPal" and "Bezahlen mit Amazon Pay" on the cart, plus a "Schnell zur Kasse" block on the product page. These bypass the login wall entirely.</li>
+    <li><b>Fast server response</b> — homepage TTFB 399 ms, DOMContentLoaded 606 ms, load 636 ms. Speed is not your conversion problem.</li>
+    <li><b>Product copy is substantive</b> — the Windows 11 Pro page carries ~723 words across seven structured sections plus system requirements. It answers real pre-purchase questions.</li>
+    <li><b>The add-to-cart confirmation is well built</b> — item, price, quantity, free-shipping line, VAT breakdown, and a clear two-option exit.</li>
+    <li><b>Strong trust inventory</b> — SSL seal, "Geprüft · IT-Recht Kanzlei", "Hosted in Germany", 5-star rating with 82 reviews, and "über 80.000 zufriedene Kunden".</li>
+    <li><b>Genuine USPs</b> — "Direkter Download", "Gratis Installations Service", "Top Preise" are the right three claims for this market.</li>
+  </ul>
+
+  <figure>{{IMG:atc-modal-desktop}}
+    <figcaption><b>The add-to-cart confirmation, and the payment logos beneath it.</b> This is the standard
+    done properly — confirmation, totals, free shipping, VAT, and a clear choice of next step. The rest of
+    this report is largely about giving the same care to the screens on either side of it.</figcaption></figure>
+</div>
+
+<h2><span class="n">03</span>Priority order</h2>
+
+<div class="tw"><table>
+<thead><tr><th>#</th><th>Finding</th><th>Where</th><th>Effort</th><th>Expected impact</th></tr></thead>
+<tbody>
+<tr><td class="pri">C1</td><td>Checkout is a hard login wall — no guest checkout</td><td>Checkout</td><td class="c">M</td><td class="c">Very high</td></tr>
+<tr><td class="pri">C2</td><td>Consent overlay lands 4–14 s after load and swallows clicks</td><td>All pages</td><td class="c">S</td><td class="c">Very high</td></tr>
+<tr><td class="pri">C3</td><td>Add to Cart below the fold; sticky fallback renders 0×0</td><td>Product</td><td class="c">S</td><td class="c">High</td></tr>
+<tr><td class="pri">C4</td><td>Mobile cart hides checkout 928 px down, behind "continue shopping"</td><td>Cart</td><td class="c">S</td><td class="c">High</td></tr>
+<tr><td class="pri">H1</td><td>No price anchoring anywhere — the discount is invisible</td><td>Product, Category</td><td class="c">M</td><td class="c">High</td></tr>
+<tr><td class="pri">H2</td><td>Homepage has no visible value proposition (H1 is <code>display:none</code>)</td><td>Home</td><td class="c">S</td><td class="c">Med–high</td></tr>
+<tr><td class="pri">H3</td><td>Discount-code leak trains visitors to leave and hunt</td><td>Product, Cart</td><td class="c">S</td><td class="c">Med–high</td></tr>
+<tr><td class="pri">H4</td><td>Social proof buried at 75 % page depth; no trust badges on mobile</td><td>Home, all mobile</td><td class="c">S</td><td class="c">Med–high</td></tr>
+<tr><td class="pri">H5</td><td>Category cards carry no rating, no saving, no add-to-cart</td><td>Category</td><td class="c">M</td><td class="c">Medium</td></tr>
+<tr><td class="pri">H6</td><td>Every button is the same green — no visual hierarchy</td><td>Cart, Product</td><td class="c">S</td><td class="c">Medium</td></tr>
+<tr><td class="pri">M1</td><td>Three chat entry points; support owns the prime left rail</td><td>All pages</td><td class="c">S</td><td class="c">Medium</td></tr>
+<tr><td class="pri">M2</td><td>Mobile header consumes ~400 px before any content</td><td>All mobile</td><td class="c">S</td><td class="c">Medium</td></tr>
+<tr><td class="pri">M3</td><td>No <code>AggregateRating</code> in JSON-LD — no star ratings in search results</td><td>Product</td><td class="c">S</td><td class="c">Medium</td></tr>
+<tr><td class="pri">M4</td><td>Listing hover actions render as unlabelled icon-font glyphs</td><td>Category, Search</td><td class="c">S</td><td class="c">Low–med</td></tr>
+<tr><td class="pri">M5</td><td>Search results page: 227 requests, 406 images</td><td>Search</td><td class="c">M</td><td class="c">Low–med</td></tr>
+<tr><td class="pri">M6</td><td>Grammar error in cross-sell heading; 11–21 images missing alt text</td><td>Cart, all</td><td class="c">S</td><td class="c">Low</td></tr>
+</tbody></table></div>
+
+<h2><span class="n">04</span>Critical findings</h2>
+
+<div class="find c">
+  <h3><span class="tag t-c">Critical</span><span class="id">C1</span> Checkout is a hard login wall</h3>
+  <p>Clicking <b>ZUR KASSE</b> does not open a checkout. It redirects to
+  <code>/authentifizierung?back=order-slip</code> — an email-and-password login form. The only route forward
+  for a new customer is a plain underlined text link: "Noch keinen Account? Erstellen Sie hier einen."</p>
+
+  <div class="evi"><div class="h">Measured</div><ul>
+    <li>Destination: <code>https://myoem.de/authentifizierung?back=order-slip</code>, on both desktop and mobile</li>
+    <li>2 required fields (email, password); no guest option present anywhere in the page text</li>
+    <li>The registration path is a text link, not a button — it has no visual weight at all</li>
+    <li>Full site navigation, category rail and chat widget remain on the page at the highest-intent moment</li>
+  </ul></div>
+
+  <figure>{{IMG:checkout-desktop-fold}}
+    <figcaption><b>The checkout.</b> A login form where an order form should be. For a first-time buyer of a
+    €22.99 download, this is the most expensive screen on the site.</figcaption></figure>
+
+  <p>This is the single most damaging issue in the audit. The product is a €22.99 digital key with instant
+  delivery — an impulse purchase. Requiring account creation imposes a permanent commitment for a one-off,
+  low-value transaction. In Baymard Institute's recurring checkout-abandonment survey, forced account
+  creation is consistently cited by roughly a quarter of abandoning users, second only to unexpected costs.
+  <em>(External benchmark, not a measurement of your store.)</em></p>
+
+  <p>There is a real irony here: your PayPal and Amazon Pay express buttons already let people buy without an
+  account. The path that <em>works</em> is the small one, and the prominent green button leads to the wall.</p>
+
+  <div class="fix"><div class="h">Fix</div>
+  <p>PrestaShop ships guest checkout — enable <code>PS_GUEST_CHECKOUT_ENABLED</code> in
+  <em>Kundeneinstellungen</em>. Then restructure the page as three equal, visible options: <b>Als Gast
+  bestellen</b> (default, expanded), <b>Anmelden</b>, <b>Konto erstellen</b>. Offer the account at the
+  <em>confirmation</em> step instead — "Passwort setzen und Bestellungen jederzeit abrufen" converts far
+  better once the money is already spent. Strip navigation and the chat rail from checkout.</p></div>
+</div>
+
+<div class="find c">
+  <h3><span class="tag t-c">Critical</span><span class="id">C2</span> The consent overlay arrives late and swallows clicks</h3>
+  <p>The consentmanager.net CMP is loaded asynchronously from a third-party CDN. The page renders and becomes
+  fully interactive first; several seconds later a full-screen modal with a blurred backdrop drops on top of
+  everything. Until it is answered, <b>nothing on the page can be clicked</b> — including Add to Cart.</p>
+
+  <div class="evi"><div class="h">Measured across six page loads</div><ul>
+    <li>Overlay appeared between <b>+4 s and +14 s</b> after navigation — highly variable, dependent on CDN latency</li>
+    <li>At +2 s the Add to Cart button was confirmed clickable; from overlay-injection onward it was not</li>
+    <li>A genuine click on Add to Cart <b>timed out after 12 s</b> and the cart stayed at 0 items — the hit target resolves to <code>DIV.cmpwrapper</code>, not the button</li>
+    <li>Blocking the CMP domain made the same click succeed immediately</li>
+    <li>The modal is rendered inside an injected iframe, so it is invisible to the page's own scripts</li>
+  </ul></div>
+
+  <figure>{{IMG:consent-modal-desktop}}
+    <figcaption><b>The overlay, captured at +18 s.</b> The page behind it had been interactive for seconds
+    before this appeared. Any click a visitor made in that window was discarded.</figcaption></figure>
+
+  <p>Two distinct costs. First, <b>lost clicks</b>: fast visitors who land, scroll and click Add to Cart
+  inside the first few seconds get nothing — no feedback, no error, just a dead button. Second, an
+  <b>interruption penalty</b>: a modal that appears <em>after</em> engagement is far more disruptive than one
+  present on arrival, because it interrupts a task in progress rather than gating entry.</p>
+
+  <p>There is a measurement cost too. "Marketing" and "Messung" are unticked by default, so until a visitor
+  accepts, analytics and ad tracking do not fire — and a slow overlay means a longer blind window and
+  systematically under-counted sessions.</p>
+
+  <div class="fix"><div class="h">Fix</div>
+  <p>Load the CMP <b>synchronously in <code>&lt;head&gt;</code></b>, before first paint, so the choice is made
+  on arrival rather than mid-task — or self-host the CMP bundle to remove third-party latency. If the delay
+  cannot be eliminated, do not let the layer block interaction: render the consent request as a bottom banner
+  with <code>pointer-events</code> confined to the banner itself. Also verify that "Alle akzeptieren" and
+  "Ablehnen" carry equal visual weight — German consent guidance expects parity, and the reject button is
+  currently the quieter of the two.</p></div>
+</div>
+
+<div class="find c">
+  <h3><span class="tag t-c">Critical</span><span class="id">C3</span> Add to Cart sits below the fold — and the sticky fallback is broken</h3>
+  <p>On the flagship product page, everything above the fold is information. The one element that generates
+  revenue is not there. The theme <em>does</em> contain a sticky add-to-cart bar, but it renders at zero
+  height and is therefore never visible.</p>
+
+  <div class="evi"><div class="h">Measured — Microsoft Windows 11 Pro page</div><ul>
+    <li>Desktop (1440×900): button top edge at <b>y = 1135 px</b> → <b>235 px below the fold</b></li>
+    <li>Mobile (390×844): button top edge at <b>y = 1744 px</b> → <b>900 px below the fold</b>, more than a full extra screen</li>
+    <li><code>button.sticky-atc-btn</code> exists in the DOM on both viewports but measures <b>0 × 0 px</b></li>
+    <li>The only interactive control above the fold is the coupon <b>"kopieren"</b> button</li>
+  </ul></div>
+
+  <div class="duo">
+    <figure>{{IMG:product-desktop-fold}}<figcaption><b>Desktop fold.</b> Title, rating, price, coupon box, benefit bullets — no buy button.</figcaption></figure>
+    <figure>{{IMG:product-mobile-fold}}<figcaption><b>Mobile fold.</b> The price is only just visible at the bottom edge. Add to Cart is 900 px further down.</figcaption></figure>
+  </div>
+
+  <p>Note what <em>does</em> occupy the prime above-fold slot: a green "-10 %" badge and a button whose only
+  function is to copy a discount code. The most prominent call to action on the page asks the visitor to
+  collect a coupon, not to buy.</p>
+
+  <figure>{{IMG:pdp-buybox-desktop}}
+    <figcaption><b>The buy box, once you scroll to it, is good.</b> Large green CTA, clear activation
+    variant, express PayPal and Amazon Pay, and eight recognisable payment logos. The problem is purely
+    that it is out of sight — this section deserves to be the reason people scroll, not the reward for it.</figcaption></figure>
+
+  <div class="fix"><div class="h">Fix</div>
+  <p>Two changes, both small. <b>(1)</b> Repair <code>.sticky-atc-btn</code> — a persistent bar carrying
+  product name, price and Add to Cart is the standard mobile pattern and directly addresses the 900 px gap.
+  <b>(2)</b> Tighten the buy column so the CTA clears the fold on desktop: collapse the six benefit bullets
+  to three with a "mehr anzeigen" toggle, and move the coupon box <em>below</em> the Add to Cart button.
+  Target the button's top edge at roughly y = 700 px on a 900 px viewport.</p></div>
+</div>
+
+<div class="find c">
+  <h3><span class="tag t-c">Critical</span><span class="id">C4</span> The mobile cart points visitors away from checkout</h3>
+  <p>On a 390×844 viewport, the only call to action visible in the cart is <b>"Einkauf fortsetzen"</b> —
+  continue shopping. The checkout button is far below, and a cross-sell carousel and the discount-code field
+  both sit between the visitor and it.</p>
+
+  <div class="evi"><div class="h">Measured — mobile cart, one item</div><ul>
+    <li>"Einkauf fortsetzen" at <b>y = 721 px</b> — inside the 844 px fold, the first CTA encountered</li>
+    <li>"Zur Kasse" at <b>y = 1772 px</b> — <b>928 px below the fold</b></li>
+    <li>Coupon "Hinzufügen" at y = 1609 px — reached <em>before</em> the checkout button</li>
+    <li>All three buttons share the identical fill <code>rgb(33,136,42)</code> — no primary/secondary distinction</li>
+  </ul></div>
+
+  <div class="duo">
+    <figure>{{IMG:cart-mobile-fold}}<figcaption><b>Mobile cart.</b> "Einkauf fortsetzen" is the only action offered. Checkout is 928 px away.</figcaption></figure>
+    <figure>{{IMG:cart-desktop-fold}}<figcaption><b>Desktop cart.</b> Better — but the coupon field still outranks the totals, and continue-shopping wears the same green as checkout.</figcaption></figure>
+  </div>
+
+  <div class="fix"><div class="h">Fix</div>
+  <p>Add a sticky bottom bar on mobile carrying the total and <b>Zur Kasse</b>, visible from the moment the
+  cart loads. Demote "Einkauf fortsetzen" to a text link. Move the cross-sell block below the order summary.
+  Reserve the green fill for checkout alone and render every secondary action as an outline or link.</p></div>
+</div>
+
+<h2><span class="n">05</span>High-impact findings</h2>
+
+<div class="find h">
+  <h3><span class="tag t-h">High</span><span class="id">H1</span> The discount is invisible — no price anchoring anywhere</h3>
+  <p>myOEM's core proposition is price. Windows 11 Pro sells here for €22.99 against a Microsoft list price
+  in the region of €259. That saving is never shown. The page states a number and leaves the visitor to
+  supply the context themselves.</p>
+
+  <div class="evi"><div class="h">Measured — product page source</div><ul>
+    <li><code>regular-price</code> (strikethrough RRP): <b>0 occurrences</b></li>
+    <li><code>has-discount</code>, <code>discount-percentage</code>, <code>&lt;del&gt;</code>: <b>0 each</b></li>
+    <li>"UVP", "unverbindliche Preisempfehlung", "statt …": <b>0 matches</b></li>
+    <li>Category grid shows a bare price per card — no reference price, no saving, no badge</li>
+  </ul></div>
+
+  <p>The only discount cue on the page is a "-10 %" coupon badge — which anchors against <em>your own</em>
+  price, making €22.99 look like the expensive version of itself, rather than against the market price it
+  actually beats by an order of magnitude.</p>
+
+  <div class="fix"><div class="h">Fix</div>
+  <p>Show the comparison directly beneath the price: <span class="strike">UVP 259,00 €</span> <b>22,99 €</b>
+  · <b>Sie sparen 236,01 € (91 %)</b>. Apply the same treatment to category cards. Use a defensible reference
+  (manufacturer list price) and label it accurately — German price-comparison rules require the reference to
+  be genuine and identified, so cite the manufacturer's RRP rather than an invented "old price".</p></div>
+</div>
+
+<div class="find h">
+  <h3><span class="tag t-h">High</span><span class="id">H2</span> The homepage never says what myOEM is</h3>
+  <p>The homepage H1 is <code>&lt;h1 style="display:none"&gt;myOEM Software&lt;/h1&gt;</code> — hidden from
+  view. There is no visible headline, no positioning statement, and no sentence anywhere above the fold that
+  tells a first-time visitor what this store is or why to buy here.</p>
+
+  <div class="evi"><div class="h">Measured — homepage</div><ul>
+    <li>H1 present but explicitly hidden with inline CSS; text is a brand name, not a proposition</li>
+    <li>First visible heading is "Unsere Empfehlungen" at y = 803 px</li>
+    <li>Above the fold: a promo image carousel, a support-chat panel and a category list — no words of the store's own</li>
+    <li>The hero slide's copy ("Windows 11 · Schneller, neuer, besser · Ab 14,95 €") is baked into a JPEG — unselectable, and illegible at mobile width</li>
+  </ul></div>
+
+  <div class="duo">
+    <figure>{{IMG:home-desktop-fold}}<figcaption><b>Desktop homepage.</b> Prime top-left goes to a chat widget. The value proposition is absent.</figcaption></figure>
+    <figure>{{IMG:home-mobile-fold}}<figcaption><b>Mobile homepage.</b> ~400 px of header before content; the hero's baked-in text is unreadable at this size.</figcaption></figure>
+  </div>
+
+  <div class="fix"><div class="h">Fix</div>
+  <p>Add a real, visible H1 above or beside the hero, as live text. Replace the image-baked hero copy with
+  HTML text over the image so it scales, translates and stays legible on mobile. See section 08 for wording.</p></div>
+</div>
+
+<div class="find h">
+  <h3><span class="tag t-h">High</span><span class="id">H3</span> The store trains visitors to go hunting for codes</h3>
+  <p>The product page displays a green promotional panel — "Reduzierter Preis mit Code <b>SALE10</b> · Code
+  beim Checkout verwenden" — with a copy button, above the fold. The cart then presents "Haben Sie einen
+  Rabattcode?" with an input field positioned <em>above</em> the order totals.</p>
+
+  <p>Announcing that a discount code exists, and then asking the visitor to enter one manually, is a
+  well-documented abandonment trigger: an empty coupon field is an invitation to open a new tab and look for
+  a better code, and many of those sessions never come back. Here the pattern is doubled — the site both
+  advertises a code and then makes the visitor re-enter it.</p>
+
+  <div class="fix"><div class="h">Fix</div>
+  <p>Apply <code>SALE10</code> automatically via URL or session and show the reduced price directly, with the
+  saving stated. If a manual field must remain, collapse it behind a small "Rabattcode einlösen" link placed
+  <em>below</em> the totals, so it is available without being advertised.</p></div>
+</div>
+
+<div class="find h">
+  <h3><span class="tag t-h">High</span><span class="id">H4</span> The best trust assets are where nobody looks</h3>
+  <p>myOEM's strongest credibility signals exist but are positioned at the bottom of a long homepage, and the
+  header trust seals disappear entirely on mobile.</p>
+
+  <div class="evi"><div class="h">Measured — homepage, 4688 px tall</div><ul>
+    <li>"In wenigen Schritten zum Erfolg!" (how delivery works) at <b>y = 2990 px</b> — 64 % page depth</li>
+    <li>"Über 80.000 zufriedene Kunden vertrauen auf myOEM." at <b>y = 3498 px</b> — <b>75 % page depth</b></li>
+    <li>SSL / "Geprüft IT-Recht Kanzlei" / "Hosted in Germany" seals: present in the desktop header, <b>absent from the mobile header</b></li>
+    <li>No payment logos on home, category or search pages — they appear only in the product buy box and the payments page</li>
+  </ul></div>
+
+  <p>"Über 80.000 zufriedene Kunden" is the strongest sentence on the website and roughly three-quarters of
+  visitors will never scroll far enough to read it. In a category where the central buyer objection is
+  "is this key legitimate and will it actually activate?", that is a costly placement.</p>
+
+  <div class="fix"><div class="h">Fix</div>
+  <p>Move the customer count and the star rating into the homepage hero as live text. Add the three-step
+  delivery explainer directly beneath it. Show the trust seals in the mobile header — even at 24 px they
+  outperform their absence. Put a compact payment-logo strip in the footer of every page.</p></div>
+</div>
+
+<div class="find h">
+  <h3><span class="tag t-h">High</span><span class="id">H5</span> Category cards give a shopper nothing to choose on</h3>
+  <p>Product cards in the listing carry an image, a name and a price. Nothing else — no star rating, no
+  saving, no delivery promise, no add-to-cart.</p>
+
+  <div class="evi"><div class="h">Measured — /124-windows-11</div><ul>
+    <li>10 products in the category; only 4 cards visible above the fold on desktop</li>
+    <li>Card images render ~450 px tall, forcing heavy scrolling for a small catalogue</li>
+    <li>No rating stars on cards, although the products carry ratings (82 reviews on Windows 11 Pro)</li>
+    <li>The left rail is occupied by a chat panel and a category list; filters are hidden behind a top-right "Filtern" button</li>
+  </ul></div>
+
+  <figure>{{IMG:category-desktop-fold}}
+    <figcaption><b>Category page.</b> Enormous cards, minimal information. A shopper comparing Home against
+    Pro against Enterprise has only the price to go on.</figcaption></figure>
+
+  <div class="fix"><div class="h">Fix</div>
+  <p>Add star rating and review count, the RRP-versus-price saving, and a "Sofort-Download" badge to each
+  card. Reduce image height by roughly a third to bring more of the range above the fold. Add a hover or
+  inline "In den Warenkorb" so visitors who already know what they want can skip the product page.</p></div>
+</div>
+
+<div class="find h">
+  <h3><span class="tag t-h">High</span><span class="id">H6</span> Every button is the same green</h3>
+  <p>Primary and secondary actions are rendered in the identical fill <code>rgb(33,136,42)</code>. On the
+  cart, "Einkauf fortsetzen", the coupon "Hinzufügen" and "Zur Kasse" are visually indistinguishable — so the
+  page offers no guidance about which one matters.</p>
+
+  <div class="fix"><div class="h">Fix</div>
+  <p>Define one primary action per screen and reserve the solid green for it. Render secondary actions as
+  outlined buttons and tertiary ones as text links. On the cart that means: green solid for <b>Zur Kasse</b>
+  only; outline for the coupon; text link for continue-shopping.</p></div>
+</div>
+
+<h2><span class="n">06</span>Medium findings</h2>
+
+<div class="find m">
+  <h3><span class="tag t-m">Medium</span><span class="id">M1</span> Three chat entry points, one of them in the best position on the page</h3>
+  <p>Every page carries a chat panel in the top-left content rail ("Haben Sie Fragen? Wir beraten Sie
+  gerne!"), a chat avatar in the header, and a floating chat bubble bottom-right. The left-rail panel occupies
+  the first position a visitor's eye reaches in a Western reading pattern — spent on support rather than on
+  selling. The bubble also overlaps content on mobile, partially covering the Microsoft logo on the product page.</p>
+  <div class="fix"><div class="h">Fix</div><p>Keep the floating bubble, remove the other two. Give the
+  reclaimed left-rail slot to the value proposition, trust signals, or category filters.</p></div>
+</div>
+
+<div class="find m">
+  <h3><span class="tag t-m">Medium</span><span class="id">M2</span> The mobile header spends ~400 px before showing anything</h3>
+  <p>The USP bar wraps to two lines (~130 px), followed by the logo/icon row and an oversized search box.
+  Content begins below roughly 400 px of a 844 px viewport — nearly half the screen, on every page.</p>
+  <div class="fix"><div class="h">Fix</div><p>Put the three USPs in a single-line scrolling ticker or drop to
+  two on mobile, reduce the search field height, and collapse search behind an icon that expands on tap.</p></div>
+</div>
+
+<div class="find m">
+  <h3><span class="tag t-m">Medium</span><span class="id">M3</span> Ratings are on the page but missing from structured data</h3>
+  <p>The product page shows 5 stars and 82 reviews, and emits Product JSON-LD — but contains no
+  <code>AggregateRating</code> node. Google and Bing therefore cannot render review stars in results, costing
+  click-through on exactly the queries where you compete on trust.</p>
+  <div class="fix"><div class="h">Fix</div><p>Add <code>aggregateRating</code> (<code>ratingValue</code>,
+  <code>reviewCount</code>) to the existing Product JSON-LD, matching the on-page values.</p></div>
+</div>
+
+<div class="find m">
+  <h3><span class="tag t-m">Medium</span><span class="id">M4</span> Listing hover actions are unlabelled glyphs</h3>
+  <p>The hover action buttons on category and search cards resolve to private-use icon-font characters
+  (<code>&#92;ue8b6 &#92;ue8cc &#92;ue611 …</code>) with no accompanying text or accessible name. Sighted users must guess
+  from the glyph; screen-reader users get nothing. Given the accessibility work already underway on this
+  branch, this is a natural fit for that effort.</p>
+  <div class="fix"><div class="h">Fix</div><p>Add <code>aria-label</code> and a visible tooltip to each action
+  (In den Warenkorb, Zur Wunschliste, Vergleichen, Schnellansicht).</p></div>
+</div>
+
+<div class="find m">
+  <h3><span class="tag t-m">Medium</span><span class="id">M5</span> The search results page is unusually heavy</h3>
+  <p>A search for "office" issues <b>227 requests</b> and loads <b>406 images</b> (318 lazy) for ~2.07 MB.
+  The product page carries 140 images, 21 without alt text and 8 served at more than double their display
+  size. Server response is fast, so this is payload rather than latency — but it is the heaviest page in a
+  high-intent part of the funnel.</p>
+  <div class="fix"><div class="h">Fix</div><p>Paginate search results, serve WebP at display dimensions with
+  <code>srcset</code>, and defer the hover-image variant until hover.</p></div>
+</div>
+
+<div class="find m">
+  <h3><span class="tag t-m">Medium</span><span class="id">M6</span> Small copy and markup defects</h3>
+  <ul>
+    <li>Cart cross-sell heading reads "KUNDEN DIE DIESE PRODUKT GEKAUFT HABEN KAUFTEN AUCH" — should be
+    "<b>dieses</b> Produkt". Grammar errors on a commerce page erode exactly the trust this category needs.</li>
+    <li>11 images on the homepage and 21 on the product page have empty or missing alt text.</li>
+    <li>The cart page retains full site navigation and the category rail — both leaks at a high-intent moment.</li>
+    <li>No delivery expectation is stated in the cart ("Sie erhalten Ihren Key in wenigen Minuten per E-Mail"),
+    despite instant delivery being a core selling point.</li>
+  </ul>
+</div>
+
+<h2><span class="n">07</span>Recommended sequence</h2>
+
+<h3>Week 1 — quick wins</h3>
+<p>Small changes, no design work, each independently shippable.</p>
+<ol>
+  <li>Enable guest checkout (<code>PS_GUEST_CHECKOUT_ENABLED</code>) — the highest-value single toggle on this list.</li>
+  <li>Move the CMP script to a synchronous <code>&lt;head&gt;</code> load so consent resolves before interaction.</li>
+  <li>Repair <code>.sticky-atc-btn</code> so it renders at its intended height.</li>
+  <li>Add a sticky mobile checkout bar to the cart; demote "Einkauf fortsetzen" to a text link.</li>
+  <li>Add <code>aggregateRating</code> to the product JSON-LD.</li>
+  <li>Fix "diese Produkt" → "dieses Produkt".</li>
+  <li>Show trust seals in the mobile header.</li>
+</ol>
+
+<h3>Weeks 2–4 — structural</h3>
+<ol>
+  <li>Introduce RRP anchoring and savings on product pages and category cards.</li>
+  <li>Rebuild the homepage hero: visible H1, live text over the image, rating and customer count in view.</li>
+  <li>Rebuild checkout as a three-option entry (guest / login / register) with navigation stripped.</li>
+  <li>Enrich category cards with rating, saving and add-to-cart; reduce card height.</li>
+  <li>Establish a button hierarchy and apply it site-wide.</li>
+  <li>Auto-apply promotional codes; collapse the coupon field below the totals.</li>
+</ol>
+
+<h3>What to instrument first</h3>
+<p>The findings above are structural and reproducible, so they do not need a test to justify fixing. What
+does need measurement is the size of each leak, so the next audit can work from your data rather than
+observation:</p>
+<ul>
+  <li><b>Funnel steps</b> — <code>view_item</code> → <code>add_to_cart</code> → <code>begin_checkout</code> →
+  <code>purchase</code>, split by device. The desktop/mobile gap at the cart step will quantify C3 and C4.</li>
+  <li><b>Login-wall drop-off</b> — exits on <code>/authentifizierung?back=order-slip</code> as a share of cart
+  sessions. This is C1's price tag.</li>
+  <li><b>Express-checkout share</b> — the proportion of orders arriving via PayPal/Amazon Pay express versus
+  the standard path. A high share is direct evidence that the login wall is being routed around.</li>
+  <li><b>Consent timing</b> — time from navigation start to consent-banner display, and the rate of
+  add-to-cart clicks that fire no network request.</li>
+  <li><b>Scroll depth on the homepage</b> — what share of sessions reach y = 3498 px, where the social proof lives.</li>
+</ul>
+
+<h2><span class="n">08</span>Copy alternatives</h2>
+
+<p>German, matched to the existing tone. The homepage currently has no headline at all, so these are
+additions rather than rewrites.</p>
+
+<h3>Homepage H1</h3>
+<div class="copy"><div class="lab">Option A — trust-led</div>
+  <div class="de">Original-Software zum Bestpreis. Sofort per E-Mail geliefert.</div>
+  <div class="why">Leads with the two objections that matter most in this category — legitimacy and delivery
+  speed — and resolves both in nine words.</div></div>
+<div class="copy"><div class="lab">Option B — proof-led</div>
+  <div class="de">Über 80.000 Kunden kaufen ihre Software-Lizenzen bei myOEM.</div>
+  <div class="why">Promotes the asset currently buried at 75 % page depth. Strongest choice for cold traffic
+  that has never heard of the brand.</div></div>
+<div class="copy"><div class="lab">Option C — saving-led</div>
+  <div class="de">Windows und Office bis zu 90 % günstiger — als geprüfte Original-Lizenz.</div>
+  <div class="why">States the saving that H1 shows is currently invisible, with "geprüfte Original-Lizenz"
+  pre-empting the "is this legitimate?" doubt the discount itself provokes.</div></div>
+
+<h3>Product page — above the price</h3>
+<div class="copy"><div class="lab">Replaces the coupon panel in the prime slot</div>
+  <div class="de"><span class="strike">UVP 259,00 €</span> &nbsp; <b>22,99 €</b> &nbsp;·&nbsp; Sie sparen 236,01 € (91 %)</div>
+  <div class="why">Anchors against the market price rather than against your own, which is what the "-10 %"
+  badge does today.</div></div>
+
+<h3>Add to Cart button</h3>
+<div class="copy"><div class="lab">Current</div>
+  <div class="de">In den Einkaufswagen</div>
+  <div class="why">Describes a mechanism. Accurate, but adds nothing.</div></div>
+<div class="copy"><div class="lab">Alternative A</div>
+  <div class="de">Jetzt kaufen — Key sofort per E-Mail</div>
+  <div class="why">Carries the delivery promise into the click, answering "when do I get it?" at the moment of decision.</div></div>
+<div class="copy"><div class="lab">Alternative B</div>
+  <div class="de">Lizenz sichern — Sofort-Download</div>
+  <div class="why">Shorter, keeps the instant-delivery cue, and fits the sticky bar at mobile width.</div></div>
+
+<h3>Checkout entry — replacing the login wall</h3>
+<div class="copy"><div class="lab">Guest option, presented first and expanded by default</div>
+  <div class="de">Als Gast bestellen — kein Konto nötig<br><span style="font-weight:400;font-size:15px">
+  Sie erhalten Ihren Lizenzschlüssel per E-Mail. Ein Konto können Sie nach der Bestellung anlegen.</span></div>
+  <div class="why">Removes the commitment, states the delivery mechanism, and keeps the account offer alive
+  for after the purchase.</div></div>
+
+<h3>Cart reassurance — beside the checkout button</h3>
+<div class="copy"><div class="lab">Currently absent</div>
+  <div class="de">✓ Sofort-Lieferung per E-Mail &nbsp; ✓ Käuferschutz &nbsp; ✓ Kostenlose Installationshilfe</div>
+  <div class="why">Three reassurances at the decision point. All three are already true and already stated
+  elsewhere on the site — this only relocates them.</div></div>
+
+<h2><span class="n">09</span>Test ideas</h2>
+
+<p>Fix the critical findings outright — a broken button and a blocked checkout are defects, not hypotheses.
+Once traffic reaches the buy box reliably, these are worth testing properly:</p>
+
+<div class="tw"><table>
+<thead><tr><th>Test</th><th>Hypothesis</th><th>Primary metric</th></tr></thead>
+<tbody>
+<tr><td>RRP anchoring on PDP</td><td>Showing UVP + saving increases add-to-cart, because the price gains meaning it currently lacks</td><td>Add-to-cart rate</td></tr>
+<tr><td>Homepage hero: proof vs. saving headline</td><td>Proof-led wins on cold traffic; saving-led wins on paid and comparison traffic</td><td>Home → category CTR</td></tr>
+<tr><td>Auto-applied code vs. coupon field</td><td>Removing the empty field reduces off-site code hunting and lifts cart completion</td><td>Cart → purchase</td></tr>
+<tr><td>Guest checkout default vs. account-first</td><td>Guest-default materially lifts checkout completion for first-time buyers</td><td>Checkout completion</td></tr>
+<tr><td>Sticky mobile add-to-cart</td><td>A persistent CTA lifts mobile add-to-cart by removing the 900 px scroll</td><td>Mobile add-to-cart rate</td></tr>
+<tr><td>Category cards with rating + saving</td><td>Richer cards lift category → product CTR and reduce bounce</td><td>Category → PDP CTR</td></tr>
+</tbody></table></div>
+
+<div class="callout warn"><b>Sequencing note.</b> Do not start A/B testing while the consent overlay is
+swallowing clicks and the sticky button is broken. Both add noise that is indistinguishable from a variant
+effect, and both suppress the add-to-cart event that most of these tests measure. Fix C1–C4 first, let the
+funnel stabilise for a full purchase cycle, then test.</div>
+
+<footer>
+  <p><b>myOEM CRO Audit</b> · 12 August 2026 · Prepared from a live session against
+  <a href="https://myoem.de">myoem.de</a>.</p>
+  <p>All measurements were taken from the production site in headless Chromium at 1440×900 and 390×844,
+  German locale, with a standard desktop and mobile user agent. Pages examined: homepage, Windows 11 category,
+  Microsoft Windows 11 Pro product page, search results, cart, checkout entry and the payment-methods page.
+  Screenshots are unretouched. Full-page captures and the raw measurement data are in
+  <code>myoem.de-cro-audit/screenshots/</code>.</p>
+  <p>Conversion benchmarks referenced in C1 come from the Baymard Institute's published checkout-abandonment
+  research and describe industry averages, not measurements of this store.</p>
+</footer>
+
+</div>
