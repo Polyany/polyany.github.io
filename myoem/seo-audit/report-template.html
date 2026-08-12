@@ -1,0 +1,887 @@
+<title>myOEM SEO Audit</title>
+<style>
+  :root{
+    --bg:#f6f7f9; --surface:#ffffff; --ink:#14181f; --ink-2:#4a5567; --ink-3:#6b7688;
+    --line:#e2e6ec; --line-2:#eef1f5;
+    --brand:#0b7fd4; --brand-ink:#075a97;
+    --crit:#c0392b; --crit-bg:#fdeceb; --crit-line:#f3c4bf;
+    --high:#b5651d; --high-bg:#fdf2e6; --high-line:#f2d7b4;
+    --med:#7a6a12; --med-bg:#fcf8e3; --med-line:#ecdfa8;
+    --good:#1d7a3e; --good-bg:#eaf6ee; --good-line:#bfe3cb;
+    --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif;
+  }
+  @media (prefers-color-scheme:dark){
+    :root:not([data-theme="light"]){
+      --bg:#0f1216; --surface:#171b21; --ink:#e8ecf1; --ink-2:#a9b4c2; --ink-3:#8592a3;
+      --line:#272d36; --line-2:#1f242b;
+      --brand:#4aa8ec; --brand-ink:#8ec8f5;
+      --crit:#ff7a6b; --crit-bg:#2a1614; --crit-line:#4d221d;
+      --high:#e8a75a; --high-bg:#2a1f10; --high-line:#4a3618;
+      --med:#d8c760; --med-bg:#25220f; --med-line:#403a18;
+      --good:#5cc47f; --good-bg:#12241a; --good-line:#1f4029;
+    }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);
+       font-size:16px;line-height:1.62;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:960px;margin:0 auto;padding:0 22px 90px}
+
+  /* ---------- masthead ---------- */
+  .mast{background:linear-gradient(135deg,#0b7fd4,#0a5fa8 58%,#083f73);color:#fff;
+        margin-bottom:34px;padding:52px 0 44px}
+  .mast .wrap{padding-bottom:0}
+  .kicker{font-size:12px;letter-spacing:.16em;text-transform:uppercase;opacity:.82;font-weight:600}
+  .mast h1{margin:.28em 0 .12em;font-size:clamp(30px,5.2vw,46px);line-height:1.1;letter-spacing:-.02em}
+  .mast .sub{font-size:17px;opacity:.9;margin:0 0 22px;max-width:60ch}
+  .meta{display:flex;flex-wrap:wrap;gap:8px 26px;font-size:13.5px;opacity:.9;
+        border-top:1px solid rgba(255,255,255,.22);padding-top:16px}
+  .meta b{font-weight:600}
+
+  /* ---------- blocks ---------- */
+  h2{font-size:25px;letter-spacing:-.015em;margin:52px 0 6px;padding-bottom:9px;border-bottom:2px solid var(--line)}
+  h2 .n{color:var(--ink-3);font-weight:600;font-size:15px;letter-spacing:.1em;display:block;margin-bottom:3px}
+  h3{font-size:18.5px;margin:34px 0 8px;letter-spacing:-.01em}
+  h4{font-size:15.5px;margin:26px 0 6px;letter-spacing:.02em;color:var(--ink-2);
+     text-transform:uppercase;font-weight:700}
+  p{margin:0 0 14px}
+  a{color:var(--brand-ink)}
+  .lede{font-size:17.5px;color:var(--ink-2)}
+  ul,ol{margin:0 0 15px;padding-left:22px}
+  li{margin:6px 0}
+  code{font-family:var(--mono);font-size:.87em;background:var(--line-2);
+       border:1px solid var(--line);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+  pre{font-family:var(--mono);font-size:13px;line-height:1.55;background:var(--line-2);
+      border:1px solid var(--line);border-radius:9px;padding:14px 16px;overflow-x:auto;margin:14px 0}
+  pre code{background:none;border:0;padding:0;font-size:inherit;overflow-wrap:normal}
+  .del{color:var(--crit)} .ins{color:var(--good)}
+
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:22px 24px;margin:18px 0}
+
+  /* ---------- health score ---------- */
+  .health{display:grid;grid-template-columns:minmax(0,190px) 1fr;gap:26px;align-items:center}
+  @media(max-width:680px){.health{grid-template-columns:1fr;gap:14px}}
+  .gauge{text-align:center;border-right:1px solid var(--line);padding-right:22px}
+  @media(max-width:680px){.gauge{border-right:0;border-bottom:1px solid var(--line);
+    padding:0 0 16px;text-align:left}}
+  .gauge .big{font-size:64px;font-weight:700;line-height:1;letter-spacing:-.04em;color:var(--med)}
+  .gauge .big span{font-size:24px;font-weight:600;color:var(--ink-3);letter-spacing:-.01em}
+  .gauge .glab{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);
+               font-weight:700;margin-top:7px}
+  .bar{display:grid;grid-template-columns:minmax(96px,150px) 1fr 34px;gap:12px;align-items:center;
+       padding:5px 0;font-size:14.3px}
+  .bar .t{color:var(--ink-2)}
+  .bar .track{background:var(--line-2);border:1px solid var(--line);border-radius:7px;height:11px;overflow:hidden}
+  .bar .fill{height:100%;display:block}
+  .bar .v{font-weight:700;text-align:right;font-variant-numeric:tabular-nums;font-size:14px}
+  .f-crit{background:var(--crit)} .f-high{background:var(--high)}
+  .f-med{background:var(--med)}  .f-good{background:var(--good)}
+
+  /* ---------- scorecard ---------- */
+  .scores{display:grid;grid-template-columns:repeat(auto-fit,minmax(148px,1fr));gap:12px;margin:22px 0 6px}
+  .score{background:var(--surface);border:1px solid var(--line);border-radius:11px;padding:15px 16px}
+  .score .lab{font-size:12.5px;color:var(--ink-3);text-transform:uppercase;letter-spacing:.07em;font-weight:600}
+  .score .val{font-size:30px;font-weight:700;line-height:1.15;margin-top:5px;letter-spacing:-.02em}
+  .score .note{font-size:13px;color:var(--ink-2);margin-top:2px}
+  .s-crit .val{color:var(--crit)} .s-high .val{color:var(--high)}
+  .s-med .val{color:var(--med)} .s-good .val{color:var(--good)}
+
+  /* ---------- findings ---------- */
+  .find{background:var(--surface);border:1px solid var(--line);border-left-width:5px;
+        border-radius:11px;padding:22px 24px;margin:20px 0}
+  .find.c{border-left-color:var(--crit)} .find.h{border-left-color:var(--high)}
+  .find.m{border-left-color:var(--med)}  .find.g{border-left-color:var(--good)}
+  .find h3{margin-top:0;display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+  .tag{font-size:11px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;
+       padding:3px 9px;border-radius:20px;border:1px solid;white-space:nowrap}
+  .t-c{color:var(--crit);background:var(--crit-bg);border-color:var(--crit-line)}
+  .t-h{color:var(--high);background:var(--high-bg);border-color:var(--high-line)}
+  .t-m{color:var(--med);background:var(--med-bg);border-color:var(--med-line)}
+  .t-g{color:var(--good);background:var(--good-bg);border-color:var(--good-line)}
+  .id{font-family:var(--mono);font-size:12.5px;color:var(--ink-3);font-weight:600}
+
+  .evi{background:var(--line-2);border:1px solid var(--line);border-radius:9px;
+       padding:12px 15px;margin:14px 0;font-size:14.4px}
+  .evi .h{font-size:11.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-3);
+          font-weight:700;margin-bottom:6px}
+  .evi ul{margin:0;padding-left:19px} .evi li{margin:4px 0}
+  .fix{border-left:3px solid var(--good);padding-left:15px;margin:15px 0 4px}
+  .fix .h{font-size:11.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--good);
+          font-weight:700;margin-bottom:5px}
+
+  /* ---------- figures ---------- */
+  figure{margin:20px 0;background:var(--surface);border:1px solid var(--line);
+         border-radius:11px;overflow:hidden}
+  figure img{display:block;width:100%;height:auto}
+  figcaption{font-size:13.5px;color:var(--ink-2);padding:11px 15px;border-top:1px solid var(--line);
+             background:var(--line-2)}
+  figcaption b{color:var(--ink)}
+  .duo{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+  .duo figure{margin:20px 0 0}
+  @media(max-width:680px){.duo{grid-template-columns:1fr}}
+  figure.phone{max-width:330px;margin-left:auto;margin-right:auto}
+
+  /* ---------- tables ---------- */
+  .tw{overflow-x:auto;margin:18px 0;border:1px solid var(--line);border-radius:11px;background:var(--surface)}
+  table{border-collapse:collapse;width:100%;font-size:14.5px;min-width:560px}
+  th,td{text-align:left;padding:11px 14px;border-bottom:1px solid var(--line)}
+  th{background:var(--line-2);font-size:12.5px;letter-spacing:.05em;text-transform:uppercase;
+     color:var(--ink-2);font-weight:700}
+  tr:last-child td{border-bottom:0}
+  td.c{white-space:nowrap;font-weight:600}
+  td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .pri{font-family:var(--mono);font-weight:700;font-size:13px}
+  .ok{color:var(--good);font-weight:700} .no{color:var(--crit);font-weight:700}
+  .warn-t{color:var(--high);font-weight:700}
+  tfoot td{background:var(--line-2);font-weight:700;border-bottom:0}
+
+  .callout{border:1px solid var(--line);border-radius:11px;padding:16px 20px;margin:20px 0;
+           background:var(--surface);font-size:14.8px;color:var(--ink-2)}
+  .callout b{color:var(--ink)}
+  .callout.warn{background:var(--high-bg);border-color:var(--high-line)}
+  .callout.note{background:var(--line-2)}
+
+  footer{margin-top:64px;padding-top:20px;border-top:1px solid var(--line);
+         font-size:13.5px;color:var(--ink-3)}
+  @media print{
+    body{background:#fff} .mast{background:#0a5fa8!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    .find,.card,figure,.tw{break-inside:avoid}
+  }
+</style>
+
+<header class="mast">
+  <div class="wrap">
+    <div class="kicker">Search Engine Optimisation Audit</div>
+    <h1>myoem.de</h1>
+    <p class="sub">The fundamentals are sound. Four concrete defects — one of them a single stray
+    newline — are holding the score down, and every one of them is fixable.</p>
+    <div class="meta">
+      <span><b>Audited:</b> 31 July 2026</span>
+      <span><b>Scope:</b> 500 pages crawled of 535 declared</span>
+      <span><b>Platform:</b> PrestaShop 9.0.3 · Cloudflare · German market</span>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+
+<h2><span class="n">01</span>Executive summary</h2>
+
+<p class="lede">myOEM is doing the hard, expensive parts of technical SEO correctly. Redirects are clean and
+single-hop, every one of the 500 crawled URLs returns HTTP 200, canonicals are present and self-referencing
+sitewide, faceted navigation is handled properly, and the Product schema is more complete than most shops
+this size ever get to. Content depth is genuinely strong — a 738-word median is well above e-commerce norms.</p>
+
+<p>What holds the score at 61 is not a strategic gap. It is four mechanical defects and one policy decision.
+A trailing newline in a single translation string invalidates the breadcrumb JSON-LD on <b>498 of 500
+pages</b>. Raw AI-drafting scaffolding — literal <code>#&nbsp;Meta-Titel</code> and <code>Zeichenanzahl:</code>
+— was pasted into production title tags and is visible in Google results today. <b>42%</b> of the URLs
+submitted in the sitemap are <code>noindex, nofollow</code>. No response carries a single security header.
+And Cloudflare returns 403 to the AI assistants that fetch pages on a real user's behalf.</p>
+
+<div class="card">
+  <div class="health">
+    <div class="gauge">
+      <div class="big">61<span>/100</span></div>
+      <div class="glab">SEO health score</div>
+    </div>
+    <div class="bars">
+      <div class="bar"><span class="t">On-Page SEO</span><span class="track"><span class="fill f-good" style="width:72%"></span></span><span class="v">72</span></div>
+      <div class="bar"><span class="t">Technical SEO</span><span class="track"><span class="fill f-med" style="width:68%"></span></span><span class="v">68</span></div>
+      <div class="bar"><span class="t">Images</span><span class="track"><span class="fill f-med" style="width:68%"></span></span><span class="v">68</span></div>
+      <div class="bar"><span class="t">Content Quality</span><span class="track"><span class="fill f-med" style="width:58%"></span></span><span class="v">58</span></div>
+      <div class="bar"><span class="t">Schema / Data</span><span class="track"><span class="fill f-high" style="width:55%"></span></span><span class="v">55</span></div>
+      <div class="bar"><span class="t">Performance</span><span class="track"><span class="fill f-high" style="width:55%"></span></span><span class="v">55</span></div>
+      <div class="bar"><span class="t">AI Search</span><span class="track"><span class="fill f-crit" style="width:35%"></span></span><span class="v">35</span></div>
+    </div>
+  </div>
+</div>
+
+<div class="scores">
+  <div class="score s-high"><div class="lab">High</div><div class="val">9</div><div class="note">Cost visibility or trust today</div></div>
+  <div class="score s-med"><div class="lab">Medium</div><div class="val">8</div><div class="note">Drag on crawl, CTR and CWV</div></div>
+  <div class="score s-good"><div class="lab">Low</div><div class="val">3</div><div class="note">Housekeeping</div></div>
+  <div class="score s-good"><div class="lab">Strengths</div><div class="val">12</div><div class="note">Already correct — protect these</div></div>
+</div>
+
+<h3>The five that matter most</h3>
+<ol>
+  <li><b>BreadcrumbList JSON-LD is invalid on 498 of 500 pages.</b> An unescaped newline in the "Home" label
+  breaks the JSON. Every breadcrumb rich result on the site is currently lost. <em>One-line fix.</em></li>
+  <li><b>42% of sitemap URLs are <code>noindex, nofollow</code></b> — 212 of 500, all under
+  <code>/id-angebote/</code> and <code>/gh-angebote/</code>. Crawl budget spent on pages you have told Google
+  to ignore.</li>
+  <li><b>AI-generation scaffolding is live on product pages.</b> Literal <code>#&nbsp;Meta-Titel</code>,
+  <code>Zeichenanzahl:</code> and <code>Hier ist</code> in <code>&lt;title&gt;</code> tags and visible body
+  copy. 14 pages in the title, 9 of them indexable.</li>
+  <li><b>No security headers at all</b> — no HSTS, CSP, <code>X-Content-Type-Options</code>,
+  <code>X-Frame-Options</code>, <code>Referrer-Policy</code> or <code>Permissions-Policy</code> on any
+  response.</li>
+  <li><b>Cloudflare hard-blocks AI answer engines with HTTP 403</b> — including <code>ChatGPT-User</code> and
+  <code>PerplexityBot</code>, which are <em>user-initiated</em> fetchers, not training crawlers.</li>
+</ol>
+
+<h3>The five cheapest wins</h3>
+<ol>
+  <li>Fix the breadcrumb newline — one translation string plus one Smarty filter. <b>~15 min</b>, restores
+  breadcrumb rich results across 498 pages.</li>
+  <li>Strip the 14 polluted <code>&lt;title&gt;</code> tags and the body-copy scaffolding. <b>~1 h</b>.</li>
+  <li>Exclude <code>noindex</code> products from the sitemap generator and drop the junk
+  <code>?controller=cms</code> entry. <b>~30 min</b>.</li>
+  <li>Add security headers via Cloudflare Transform Rules — no code deploy. <b>~20 min</b>.</li>
+  <li>Add <code>AggregateRating</code> to Product schema. The pages already display "11 Bewertungen" and
+  never mark it up. <b>~1 h</b>.</li>
+</ol>
+
+<div class="callout"><b>On measurement.</b> Everything below was measured directly against the live site — a
+500-page crawl, live crawler-access probes, and lab Core Web Vitals in throttled Chromium. Three data sources
+were <em>not</em> available: CrUX field data (API returned 403, no key), PageSpeed Insights (429), and Search
+Console / GA4 / backlink data (no credentials). Where a number is a lab measurement rather than field data it
+is labelled as such, and section 10 lists exactly what is missing.</div>
+
+<h2><span class="n">02</span>What is already working</h2>
+
+<p>These are real assets, and several of them are the reason the defects below are worth fixing at all —
+broken breadcrumbs only cost you something because the rest of the structured data is good enough to win
+rich results.</p>
+
+<div class="find g">
+  <h3><span class="tag t-g">Strengths</span></h3>
+  <ul>
+    <li><b>Zero broken URLs.</b> All 500 crawled URLs returned HTTP 200 — no 404s, no redirect chains, no
+    server errors, no soft 404s.</li>
+    <li><b>Redirects are textbook.</b> <code>http://</code> → <code>https://</code>, <code>www</code> → apex,
+    <code>/index.php</code> → <code>/</code> — single 301 hop each, no chains.</li>
+    <li><b>Canonicals on 100% of pages</b>, self-referencing correctly, with exactly one mismatch (on a junk
+    parameter URL).</li>
+    <li><b>Faceted navigation is handled properly.</b> <code>?order=</code> and <code>#/hersteller-</code>
+    canonicalise back to the clean category URL; <code>?page=2</code> self-canonicalises — current best
+    practice, and a common failure point that this site gets right.</li>
+    <li><b>No cloaking.</b> Googlebot receives a byte-identical response to a normal browser — 155,046 bytes,
+    identical title.</li>
+    <li><b>Product schema on all 438 product pages</b>, with <code>sku</code>, <code>mpn</code>,
+    <code>brand</code>, full <code>offers</code>, <code>shippingDetails</code> and a
+    <code>hasMerchantReturnPolicy</code> covering 27 EU countries. This satisfies Google's merchant listing
+    requirements.</li>
+    <li><b>Content depth is genuinely good</b> — 738-word median, only 4 of 500 pages under 300 words. The
+    German copy is substantive and product-specific, not spun boilerplate.</li>
+    <li><b>100% title and meta description coverage</b> across 500 pages; 499 of 500 have exactly one
+    <code>&lt;h1&gt;</code>.</li>
+    <li><b>Internal linking is healthy</b> — 34 internal links per page at the median, and <b>zero orphan
+    pages</b> in the crawled set.</li>
+    <li><b>No render-blocking scripts.</b> Not one script is in <code>&lt;head&gt;</code>; 11
+    preload/preconnect hints are already in place.</li>
+    <li><b>Product images are properly described</b> — meaningful German alt text on product thumbnails, lazy
+    loading in use, WebP for slider assets.</li>
+    <li><b>No horizontal overflow at any viewport</b>, viewport meta correct, tablet and laptop breakpoints
+    clean.</li>
+  </ul>
+</div>
+
+<h2><span class="n">03</span>Priority order</h2>
+
+<p>Ordered by impact per hour of work, not by severity alone. Effort is <b>S</b> under an hour, <b>M</b> a
+day or less, <b>L</b> multi-day.</p>
+
+<div class="tw"><table>
+<thead><tr><th>#</th><th>Finding</th><th>Area</th><th>Effort</th><th>Impact</th></tr></thead>
+<tbody>
+<tr><td class="pri">H1</td><td>BreadcrumbList JSON-LD invalid on 498 of 500 pages</td><td>Schema</td><td class="c">S</td><td class="c">Very high</td></tr>
+<tr><td class="pri">H2</td><td>AI-drafting scaffolding live in titles and body copy</td><td>Content</td><td class="c">M</td><td class="c">Very high</td></tr>
+<tr><td class="pri">H3</td><td>212 of 500 sitemap URLs are <code>noindex, nofollow</code></td><td>Technical</td><td class="c">M</td><td class="c">High</td></tr>
+<tr><td class="pri">H4</td><td>No security headers on any response</td><td>Technical</td><td class="c">S</td><td class="c">High</td></tr>
+<tr><td class="pri">H5</td><td>Cloudflare 403s user-initiated AI fetchers</td><td>AI search</td><td class="c">S</td><td class="c">High</td></tr>
+<tr><td class="pri">H6</td><td>CLS failing — 28.5% of images lack <code>width</code>/<code>height</code></td><td>Performance</td><td class="c">M</td><td class="c">High</td></tr>
+<tr><td class="pri">H7</td><td>Mobile TBT 567–615 ms on every page type</td><td>Performance</td><td class="c">M</td><td class="c">High</td></tr>
+<tr><td class="pri">H8</td><td>No <code>AggregateRating</code> despite visible review counts</td><td>Schema</td><td class="c">M</td><td class="c">High</td></tr>
+<tr><td class="pri">H9</td><td>Category pages: 642 KB HTML, 1.6 s TTFB, 240 <code>&lt;img&gt;</code> tags</td><td>Performance</td><td class="c">L</td><td class="c">High</td></tr>
+<tr><td class="pri">M1</td><td>119 pages share just 36 meta description strings</td><td>Content</td><td class="c">M</td><td class="c">Medium</td></tr>
+<tr><td class="pri">M2</td><td>87 indexable meta descriptions exceed 160 characters</td><td>On-page</td><td class="c">M</td><td class="c">Medium</td></tr>
+<tr><td class="pri">M3</td><td>Organization schema missing <code>sameAs</code>, address, <code>vatID</code></td><td>Schema</td><td class="c">S</td><td class="c">Medium</td></tr>
+<tr><td class="pri">M4</td><td>Sitemap two months stale, contains a junk parameter URL</td><td>Technical</td><td class="c">S</td><td class="c">Medium</td></tr>
+<tr><td class="pri">M5</td><td>HTML never edge-cached — <code>no-store</code> on every response</td><td>Technical</td><td class="c">M</td><td class="c">Medium</td></tr>
+<tr><td class="pri">M6</td><td>20.8% of images have no <code>alt</code> attribute</td><td>Images</td><td class="c">M</td><td class="c">Medium</td></tr>
+<tr><td class="pri">M7</td><td>Mobile first screen: 35% chrome, no <code>&lt;h1&gt;</code> in view</td><td>Visual</td><td class="c">S</td><td class="c">Medium</td></tr>
+<tr><td class="pri">M8</td><td>Base font size is 14 px, below the legibility threshold</td><td>Visual</td><td class="c">S</td><td class="c">Medium</td></tr>
+<tr><td class="pri">L1</td><td>Two conflicting <code>User-agent: *</code> groups; ~60 dead rules</td><td>Technical</td><td class="c">S</td><td class="c">Low</td></tr>
+<tr><td class="pri">L2</td><td>27 pages under 500 words</td><td>Content</td><td class="c">L</td><td class="c">Low</td></tr>
+<tr><td class="pri">L3</td><td>14 titles under 30 characters, 4 over 70</td><td>On-page</td><td class="c">S</td><td class="c">Low</td></tr>
+</tbody></table></div>
+
+<h2><span class="n">04</span>High-impact findings</h2>
+
+<div class="find h">
+  <h3><span class="tag t-h">High</span><span class="id">H1</span> One newline is breaking breadcrumbs on 498 pages</h3>
+  <p>Every page on the site emits BreadcrumbList JSON-LD. On 498 of 500 crawled pages it is <b>invalid JSON
+  and silently discarded</b> by every parser, Google's included. The cause is a trailing newline on the
+  "Home" breadcrumb label, written raw into a JSON string literal:</p>
+
+<pre><code>{
+  "@type": "ListItem",
+  "position": 1,
+  "name": "Home
+",
+  "item": "https://myoem.de/"
+}</code></pre>
+
+  <div class="evi"><div class="h">Measured</div><ul>
+    <li>498 of 500 pages fail with the <b>identical</b> parser error: <code>Invalid control character at: line 8 column 28</code></li>
+    <li>Only the first breadcrumb entry is affected — every subsequent label is clean</li>
+    <li>A literal newline inside a JSON string is invalid per spec, so the <b>entire</b> BreadcrumbList block is rejected, not just the one field</li>
+    <li>All other JSON-LD blocks on the same pages (Product, Organization, WebPage, WebSite) parse correctly</li>
+  </ul></div>
+
+  <p>Emitted from
+  <code>themes/v1_electron_1child/templates/_partials/microdata/head-jsonld.tpl:81</code>, where the value is
+  interpolated without escaping. The same unescaped pattern exists upstream in
+  <code>themes/classic/…:85</code> and <code>themes/v1_electron_1/…:81</code> — it is a PrestaShop template
+  weakness, but only myOEM's data triggers it.</p>
+
+  <div class="fix"><div class="h">Fix — two parts</div>
+  <p><b>1. Remove the root cause.</b> Back Office → International → Translations →
+  <code>Shop.Theme.Global</code> → find <code>Home</code>, delete the trailing newline, save.</p>
+  <p><b>2. Make it defensive</b>, so this class of bug cannot recur:</p>
+<pre><code><span class="del">- "name": "{$path.title}",</span>
+<span class="del">- "item": "{$path.url}"</span>
+<span class="ins">+ "name": "{$path.title|strip|escape:'javascript':'UTF-8'}",</span>
+<span class="ins">+ "item": "{$path.url|escape:'javascript':'UTF-8'}"</span></code></pre>
+  <p><b>3. Verify</b>, then re-test in the Google Rich Results Test:</p>
+<pre><code>curl -s https://myoem.de/windows-10/35-windows-10-enterprise.html \
+  | python3 -c "import sys,re,json; [json.loads(b.strip()) for b in \
+    re.findall(r'application/ld\+json[^&gt;]*&gt;(.*?)&lt;/script&gt;', sys.stdin.read(), re.S)]; \
+    print('all JSON-LD valid')"</code></pre>
+  </div>
+</div>
+
+<div class="find h">
+  <h3><span class="tag t-h">High</span><span class="id">H2</span> AI-drafting scaffolding shipped into production</h3>
+  <p>Raw prompt-and-response artefacts were pasted into live product fields. These are not internal notes —
+  they are inside <code>&lt;title&gt;</code> tags, which means they are what a searcher sees in Google.</p>
+
+  <div class="tw"><table>
+  <thead><tr><th>Page</th><th>Live <code>&lt;title&gt;</code></th></tr></thead>
+  <tbody>
+  <tr><td><code>/antivirus-tools/1189-bitdefender-antivirus-plus.html</code></td><td><code># Meta-Titel (58 Zeichen):\n\nBitdefender Antivirus Plus 2025 | Bester S…</code></td></tr>
+  <tr><td><code>/office-programme/1218-powerpoint-2019.html</code></td><td><code># Meta-Titel\n\nMicrosoft PowerPoint 2019 Retail\n\nZeich…</code></td></tr>
+  <tr><td><code>/office-programme/1216-word-2019.html</code></td><td><code># Meta-Titel für Microsoft Word 2019\n\nMicrosoft Word 2019 - Pr…</code></td></tr>
+  <tr><td><code>/id-angebote/1280-windows-server-2019-datacenter.html</code></td><td><code># Meta-Titel\n\nWindows Server 2019 Datacenter\n\nZeichenanzahl: 3…</code></td></tr>
+  </tbody></table></div>
+
+  <div class="evi"><div class="h">Measured scope</div><ul>
+    <li><b>14 pages</b> carry <code># Meta-Titel</code> inside <code>&lt;title&gt;</code> — <b>9 of them are indexable</b> and can appear in Google results exactly as shown</li>
+    <li><b>38 pages</b> have literal newline characters inside <code>&lt;title&gt;</code></li>
+    <li><b>29 pages</b> have markdown heading syntax in <code>&lt;title&gt;</code></li>
+    <li>Of 120 product pages scanned for <em>visible body</em> text, <b>13 (10.8%)</b> contain <code>Meta-Titel</code>; 2 also contain <code>Hier ist</code> — the opening words of a German AI response</li>
+  </ul></div>
+
+  <p>This is the most damaging content issue in the audit. It is user-visible, it appears in SERPs, and it
+  lands directly on the trust signal a licence reseller depends on most. A buyer already asking "is this key
+  legitimate?" is being shown a title that reads like a copy-paste accident.</p>
+
+  <div class="fix"><div class="h">Fix</div>
+  <p>Correct the nine indexable product titles first (IDs 1187, 1189, 1190, 1191, 1216, 1217, 1218, 1267,
+  1296 — Back Office → Catalog → Products → SEO). Then sweep the database for the same markers across every
+  product:</p>
+<pre><code>SELECT id_product, meta_title
+FROM ps_product_lang
+WHERE meta_title REGEXP '#|Meta-Titel|Zeichenanzahl|Hier ist'
+   OR meta_title LIKE '%\n%';</code></pre>
+  <p>Repeat for <code>meta_description</code> and <code>description</code>; back up before any bulk update.
+  Then add a pre-publish guard (section 09.4) — the leak indicates AI-drafted copy is reaching the back
+  office without review, so fixing today's instances without blocking tomorrow's is only half the job.</p></div>
+</div>
+
+<div class="find h">
+  <h3><span class="tag t-h">High</span><span class="id">H3</span> 42% of the sitemap asks Google to crawl pages it must not index</h3>
+  <p>212 of the 500 crawled URLs serve <code>&lt;meta name="robots" content="noindex, nofollow"&gt;</code>
+  while being submitted in the XML sitemap. The sitemap is a statement that a URL is worth indexing; the page
+  says the opposite.</p>
+
+  <div class="evi"><div class="h">Where the 212 live</div><ul>
+    <li><code>/id-angebote/</code> — 177 URLs</li>
+    <li><code>/gh-angebote/</code> — 32 URLs</li>
+    <li><code>/angebote-preisvergleiche/</code> — 2 URLs</li>
+    <li><code>/windows-11/</code> — 1 URL</li>
+  </ul></div>
+
+  <p>The <code>nofollow</code> half is the more expensive one: it blocks internal link equity from flowing
+  through those pages entirely. And these are not unique products — they are a parallel "offers" tree
+  duplicating items that already live under proper category paths. They also account for nearly all of the
+  119 duplicate meta descriptions found in the content analysis; among the 288 <em>indexable</em> pages, only
+  2 share a description.</p>
+
+  <div class="fix"><div class="h">Fix</div>
+  <p>Short term: exclude <code>noindex</code> products from the PrestaShop sitemap generator and resubmit.
+  Then make the real decision — should <code>/id-angebote/</code> exist at all? Either 301-redirect each URL
+  to its canonical category path or delete it. Leaving them as <code>noindex, nofollow</code> is the worst of
+  the three options: it spends crawl budget and blocks link equity while gaining nothing.</p></div>
+</div>
+
+<div class="find h">
+  <h3><span class="tag t-h">High</span><span class="id">H4</span> Not one security header on any response</h3>
+  <p><code>curl -I https://myoem.de/</code> returns none of the six headers a shop handling payment flows
+  should be sending.</p>
+
+  <div class="tw"><table>
+  <thead><tr><th>Header</th><th>Status</th><th>Recommended value</th></tr></thead>
+  <tbody>
+  <tr><td><code>X-Content-Type-Options</code></td><td class="no">missing</td><td><code>nosniff</code></td></tr>
+  <tr><td><code>Referrer-Policy</code></td><td class="no">missing</td><td><code>strict-origin-when-cross-origin</code></td></tr>
+  <tr><td><code>X-Frame-Options</code></td><td class="no">missing</td><td><code>SAMEORIGIN</code></td></tr>
+  <tr><td><code>Permissions-Policy</code></td><td class="no">missing</td><td><code>geolocation=(), microphone=(), camera=()</code></td></tr>
+  <tr><td><code>Strict-Transport-Security</code></td><td class="no">missing</td><td><code>max-age=31536000; includeSubDomains</code></td></tr>
+  <tr><td><code>Content-Security-Policy</code></td><td class="no">missing</td><td>staged rollout, report-only first</td></tr>
+  </tbody></table></div>
+
+  <p>Beyond the security exposure this is a direct Lighthouse "Best Practices" penalty, and it is the
+  cheapest item on the whole list to close.</p>
+
+  <div class="fix"><div class="h">Fix</div>
+  <p>No code deploy needed — Cloudflare → Rules → Transform Rules → Modify Response Header. Add the first
+  four immediately. Add HSTS <b>last</b>, and only once every subdomain is confirmed to serve valid HTTPS: it
+  is hard to reverse. Leave CSP for a later, staged pass in report-only mode.</p></div>
+</div>
+
+<div class="find h">
+  <h3><span class="tag t-h">High</span><span class="id">H5</span> The site is invisible to AI assistants — by configuration, not by accident</h3>
+  <p>Cloudflare returns <b>HTTP 403</b> to the AI agents that fetch a page because a real person just asked
+  about your products. This is a decision that needs to be made explicitly rather than inherited from a
+  dashboard default.</p>
+
+  <div class="tw"><table>
+  <thead><tr><th>Crawler</th><th>Type</th><th>Live response</th><th>robots.txt</th></tr></thead>
+  <tbody>
+  <tr><td>Googlebot</td><td>Search</td><td class="ok">200</td><td>allowed</td></tr>
+  <tr><td>bingbot</td><td>Search</td><td class="ok">200</td><td>allowed</td></tr>
+  <tr><td>Applebot</td><td>Search</td><td class="ok">200</td><td>allowed</td></tr>
+  <tr><td>OAI-SearchBot</td><td>AI search index</td><td class="ok">200</td><td>allowed (no explicit group)</td></tr>
+  <tr><td><b>ChatGPT-User</b></td><td><b>User-initiated fetch</b></td><td class="no">403</td><td>no group — blocked at edge</td></tr>
+  <tr><td><b>Claude-User</b></td><td><b>User-initiated fetch</b></td><td class="no">403</td><td>no group — blocked at edge</td></tr>
+  <tr><td><b>PerplexityBot</b></td><td><b>User-initiated fetch</b></td><td class="no">403</td><td>no group — blocked at edge</td></tr>
+  <tr><td>GPTBot</td><td>Training</td><td class="no">403</td><td>explicit <code>Disallow: /</code></td></tr>
+  <tr><td>ClaudeBot</td><td>Training</td><td class="no">403</td><td>explicit <code>Disallow: /</code></td></tr>
+  <tr><td>Google-Extended</td><td>Training</td><td class="ok">200</td><td>explicit <code>Disallow: /</code></td></tr>
+  </tbody></table></div>
+
+  <p>The distinction in the middle of that table is the whole finding. <code>GPTBot</code>,
+  <code>ClaudeBot</code> and <code>Google-Extended</code> are <b>training</b> crawlers — blocking them is a
+  defensible IP position that costs nothing in search. <code>ChatGPT-User</code>, <code>Claude-User</code>
+  and <code>PerplexityBot</code> are <b>retrieval</b> agents: they fire when a customer asks an assistant a
+  question <em>right now</em>. Blocking those means a user asking "wo kann ich günstig Windows 11 Pro kaufen?"
+  cannot have myoem.de fetched or cited, and a competitor who allows them collects that referral instead.</p>
+
+  <p>Note the three retrieval agents are blocked at the <b>Cloudflare edge</b>, not by robots.txt — there is
+  no robots.txt group for them at all. This is Cloudflare's managed AI-bot blocking, toggled in the
+  dashboard.</p>
+
+  <div class="callout note"><b>Traditional search is entirely unaffected.</b> Googlebot and bingbot receive
+  full access, so Google AI Overviews — which are built from the standard Google index — continue to work
+  regardless of what is decided here. Content signals are already declared explicitly:
+  <code>Content-Signal: search=yes, ai-train=no, use=reference</code>.</div>
+
+  <div class="fix"><div class="h">Recommendation</div>
+  <p>Keep the training crawlers blocked; allow the user-initiated fetchers. Cloudflare → Security → Bots →
+  move <code>ChatGPT-User</code>, <code>Claude-User</code> and <code>PerplexityBot</code> off the block list
+  while leaving <code>GPTBot</code>, <code>ClaudeBot</code>, <code>CCBot</code> and
+  <code>Google-Extended</code> blocked. This preserves the anti-training stance at zero cost to AI-referral
+  visibility. Verify:</p>
+<pre><code>for b in ChatGPT-User PerplexityBot Claude-User GPTBot ClaudeBot; do
+  printf "%-16s " "$b"; curl -s -o /dev/null -A "$b" -w "%{http_code}\n" https://myoem.de/
+done
+# expect: first three 200, last two 403</code></pre>
+  <p>If blocking everything is a considered business decision, that is entirely valid — but document it, and
+  read the 35/100 AI score as <em>intentional</em> rather than broken.</p></div>
+</div>
+
+<h2><span class="n">05</span>Core Web Vitals &amp; performance</h2>
+
+<p>Measured in Playwright/Chromium with Lighthouse-equivalent mobile emulation — Pixel 6, Slow 4G at
+1.6&nbsp;Mbps / 150&nbsp;ms RTT, 4× CPU throttling.</p>
+
+<div class="callout warn"><b>Lab data, not field data.</b> The CrUX API returned HTTP 403 for unregistered
+callers and PageSpeed Insights returned HTTP 429 — no Google API key is configured, so real-user field data
+could not be fetched. <b>INP cannot be measured in a lab at all</b>; TBT is reported below as its standard
+proxy. Treat the CLS and TBT figures as strong indicators, not as what Search Console will show you.</div>
+
+<div class="tw"><table>
+<thead><tr><th>Page</th><th>Device</th><th>LCP</th><th>CLS</th><th>TBT</th><th>Long tasks</th></tr></thead>
+<tbody>
+<tr><td>Homepage</td><td>mobile</td><td class="num warn-t">2,436 ms</td><td class="num no">0.104</td><td class="num no">567 ms</td><td class="num">13</td></tr>
+<tr><td>Homepage</td><td>desktop</td><td class="num ok">648 ms</td><td class="num warn-t">0.091</td><td class="num ok">0 ms</td><td class="num">0</td></tr>
+<tr><td><code>/62-microsoft-office</code></td><td>mobile</td><td class="num ok">1,828 ms</td><td class="num ok">0.004</td><td class="num no">595 ms</td><td class="num">19</td></tr>
+<tr><td><code>/62-microsoft-office</code></td><td>desktop</td><td class="num ok">1,892 ms</td><td class="num no">0.151</td><td class="num ok">0 ms</td><td class="num">0</td></tr>
+<tr><td>Product page</td><td>mobile</td><td class="num ok">1,176 ms</td><td class="num ok">0.004</td><td class="num no">615 ms</td><td class="num">17</td></tr>
+<tr><td>Product page</td><td>desktop</td><td class="num ok">1,116 ms</td><td class="num ok">0.068</td><td class="num ok">0 ms</td><td class="num">0</td></tr>
+</tbody></table></div>
+
+<p style="font-size:14px;color:var(--ink-3);margin-top:-6px">Thresholds: LCP ≤ 2,500 ms · CLS ≤ 0.1 · TBT ≤ 200 ms</p>
+
+<p><b>Three things stand out.</b> <b>CLS fails</b> on the homepage (mobile) and category pages (desktop) — a
+direct consequence of the images that ship without dimensions. <b>TBT fails on every mobile page type</b>
+(567–615 ms, 13–19 long tasks) while desktop registers a clean 0 ms, which tells you the problem is purely
+CPU-bound and only appears on real mobile hardware — and TBT at that level is a strong predictor of an INP
+failure. <b>LCP passes everywhere</b>, but the homepage sits 64 ms under the threshold with no headroom at
+all; any regression pushes it into the red.</p>
+
+<h4>Also measured</h4>
+<div class="tw"><table>
+<thead><tr><th>Metric</th><th>Value</th><th>Note</th></tr></thead>
+<tbody>
+<tr><td>TTFB p50 / p75 / p95</td><td class="num">0.74 s / 0.80 s / 1.15 s</td><td>Category pages consistently slowest, 1.5–1.65 s</td></tr>
+<tr><td>TTFB max</td><td class="num no">20.09 s</td><td><code>/id-angebote/1478-microsoft-excel-2019-multi-esd.html</code></td></tr>
+<tr><td>HTML size p50 / p95</td><td class="num">203 KB / 264 KB</td><td>Roughly 3–4× a healthy e-commerce page</td></tr>
+<tr><td>HTML size max</td><td class="num no">642 KB</td><td><code>/63-office-pakete</code> — before images, CSS or JS</td></tr>
+<tr><td>Pages over 150 KB HTML</td><td class="num">495 / 500</td><td>—</td></tr>
+<tr><td>Homepage scripts (mobile)</td><td class="num">48 requests / 176 KB</td><td>34 external, 18 inline blocks, 6 stylesheets</td></tr>
+<tr><td>Images without <code>width</code>/<code>height</code></td><td class="num no">1,358 / 4,760 (28.5%)</td><td>100-page random sample — the CLS cause</td></tr>
+</tbody></table></div>
+
+<div class="find h">
+  <h3><span class="tag t-h">High</span><span class="id">H6</span> The only failing Core Web Vital is caused by missing image dimensions</h3>
+  <p>28.5% of sampled <code>&lt;img&gt;</code> tags carry no intrinsic <code>width</code>/<code>height</code>,
+  so the browser reserves no space and content jumps as each image resolves. That is measured CLS
+  <b>0.104</b> on homepage mobile and <b>0.151</b> on category desktop, against a 0.1 threshold.</p>
+  <div class="fix"><div class="h">Fix</div>
+  <p>This is a template change in <code>themes/v1_electron_1child/</code>, not 1,358 individual edits. Either
+  emit intrinsic dimensions on the <code>&lt;img&gt;</code> tag, or set <code>aspect-ratio</code> in CSS on
+  the product-image and banner containers. Re-run <code>cwv.py</code> afterwards and target CLS &lt; 0.1 on
+  both failing combinations.</p></div>
+</div>
+
+<div class="find h">
+  <h3><span class="tag t-h">High</span><span class="id">H7</span> Mobile main-thread blocking, from third-party scripts</h3>
+  <p>TBT of 567–615 ms across all mobile page types, with 13–19 long tasks. Six third-party hosts are loaded:
+  <code>cdn.consentmanager.net</code>, <code>delivery.consentmanager.net</code>,
+  <code>bootstrap.smartsuppchat.com</code>, <code>www.smartsuppchat.com</code>,
+  <code>widget-v3.smartsuppcdn.com</code> and <code>analytics.ahrefs.com</code>. The Smartsupp chat widget
+  alone spans three of them.</p>
+  <div class="fix"><div class="h">Fix</div>
+  <p>Defer Smartsupp until first user interaction or scroll — that removes three hosts from the critical path
+  outright and is the single largest available TBT win. Then audit the <code>tvcms*</code> module scripts for
+  bundles that are loaded but unused. Nothing here requires giving up a feature; it is purely a question of
+  <em>when</em> the code loads.</p></div>
+</div>
+
+<div class="find h">
+  <h3><span class="tag t-h">High</span><span class="id">H9</span> Category pages are heavy at both ends</h3>
+  <p>600–642 KB of HTML with 240 <code>&lt;img&gt;</code> tags in a single document, and a TTFB of
+  1.56–1.61 s — meaning most of the LCP budget is consumed before rendering even starts. Separately, one
+  product page took <b>20.09 s</b> to first byte, which is not a tuning problem but a bug worth tracing
+  directly.</p>
+  <div class="fix"><div class="h">Fix</div>
+  <p>Paginate or lazy-render category listings and cut the number of products rendered server-side per page.
+  Pair it with Cloudflare Cache Rules so anonymous category and product HTML can be edge-cached, bypassing on
+  cart/checkout/account cookies — today every response is <code>Cache-Control: no-store</code> with
+  <code>cf-cache-status: DYNAMIC</code>, so the CDN accelerates nothing at all. That is the largest single
+  TTFB win available. Also profile <code>/id-angebote/1478-…</code>; a 20 s response usually means an
+  unindexed query or a stock/pricing lookup timing out.</p></div>
+</div>
+
+<h2><span class="n">06</span>Schema, content and on-page detail</h2>
+
+<h3>Schema &amp; structured data — 55/100</h3>
+
+<p>This is simultaneously the site's strongest technical area and its lowest-scoring one. Product,
+Organization, WebPage and WebSite schema are present on every page, <code>ItemList</code> on 57 category
+pages, and <b>zero pages lack JSON-LD entirely</b>. The score is low purely because the breadcrumb block
+(H1) is broken sitewide and because the highest-value rich result available to this shop is not being
+claimed.</p>
+
+<div class="find h">
+  <h3><span class="tag t-h">High</span><span class="id">H8</span> Review stars are being left on the table</h3>
+  <p>Product pages visibly display review counts — "— 11 Bewertungen" on
+  <code>/id-angebote/1240-windows-10-home.html</code> — but not one product carries
+  <code>aggregateRating</code> or <code>review</code> in its schema. Review stars are among the
+  highest-CTR rich results in e-commerce, and the underlying data already exists in the review module.</p>
+  <div class="fix"><div class="h">Fix</div>
+<pre><code>"aggregateRating": {
+  "@type": "AggregateRating",
+  "ratingValue": "4.7",
+  "reviewCount": "11",
+  "bestRating": "5"
+}</code></pre>
+  <p>Emit it only where real reviews exist — never hardcode a rating onto products that have none.</p></div>
+</div>
+
+<div class="find m">
+  <h3><span class="tag t-m">Medium</span><span class="id">M3</span> Organization schema is three fields deep</h3>
+  <p>Currently only <code>name</code>, <code>url</code> and <code>logo</code>. Missing <code>sameAs</code>,
+  <code>contactPoint</code>, <code>address</code> and <code>vatID</code>. For a software licence reseller —
+  a category where buyers actively worry about legitimacy — verifiable company identity is a
+  disproportionately strong signal, and for a German shop <code>address</code> and <code>vatID</code>
+  particularly so. The Impressum data already exists; it simply is not marked up.</p>
+  <p>Also cosmetic but worth catching: HTML entities are leaking into JSON-LD string values — the WebPage
+  <code>name</code> reads <code>"Software Günstig Online Kaufen | Lizenzschlüssel &amp;amp; Mehr"</code>,
+  where <code>&amp;amp;</code> should be a literal <code>&amp;</code>.</p>
+</div>
+
+<h3>Content quality — 58/100</h3>
+
+<p>The raw material is good: a 738-word median, only 4 pages under 300 words, and every single page carrying
+a meta description. Two things pull the score down — the scaffolding leak (H2) and duplication that is
+almost entirely an artefact of the <code>/id-angebote/</code> tree.</p>
+
+<div class="find m">
+  <h3><span class="tag t-m">Medium</span><span class="id">M1</span> 119 pages share 36 meta descriptions</h3>
+  <p>One Windows 10 Pro description appears on 12 pages, one Windows 10 Home description on 7. But the
+  concentration is almost entirely inside the noindex set: <b>among the 288 indexable pages, only 2 share a
+  description</b>. Fixing H3 largely resolves this finding as a side effect — worth sequencing in that
+  order rather than rewriting 119 descriptions by hand.</p>
+</div>
+
+<div class="find m">
+  <h3><span class="tag t-m">Medium</span><span class="id">M2</span> 87 meta descriptions will be truncated</h3>
+  <p>87 indexable pages exceed 160 characters. The descriptions are otherwise well written, so trimming to
+  ~155 characters is a mechanical CTR improvement with no editorial judgement required.</p>
+</div>
+
+<h3>On-page SEO — 72/100</h3>
+
+<p>The highest-scoring category, and close to clean. 100% title and meta coverage, 499 of 500 pages with
+exactly one <code>&lt;h1&gt;</code>, near-unique titles on indexable pages (only 4 pages across 2 duplicated
+strings), 240 of 288 indexable titles inside the ideal 30–60 character band, a 34-link internal median, and
+zero orphan pages.</p>
+
+<p>What remains is small: 38 titles contain literal newline characters — the same paste-from-markdown root
+cause as H2 — plus <b>14 indexable titles under 30 characters</b> (<code>Office 2019 Home and Student</code>,
+<code>Windows Server 2022 Essentials</code>) that leave SERP real estate unused, and 4 over 70 characters
+that will be truncated. Extending the short ones with a qualifier and the brand —
+<code>Office 2019 Home and Student kaufen | Sofort-Download | myOEM</code> — is an hour's work.</p>
+
+<h3>Images — 68/100</h3>
+
+<p>Measured across a 100-page random sample of 4,760 <code>&lt;img&gt;</code> tags. Product imagery is in
+good shape — meaningful German alt text, lazy loading via <code>loading="lazy"</code> and a
+<code>custom-lazy</code>/<code>data-src</code> pattern, WebP for slider assets.</p>
+
+<div class="find m">
+  <h3><span class="tag t-m">Medium</span><span class="id">M6</span> 20.8% of images have no alt attribute — but not the ones you'd think</h3>
+  <p>990 of 4,760 sampled tags. The gap is concentrated in <b>theme chrome, not product imagery</b> — cart
+  icons, PayPal and payment badges, and other decorative assets from
+  <code>themes/v1_electron_1/assets/img/</code>. Because these repeat on every page, the headline percentage
+  looks worse than the editorial reality. A further 12.6% use an intentional empty <code>alt=""</code>,
+  which is correct for decorative images and needs no action.</p>
+  <div class="fix"><div class="h">Fix</div>
+  <p>Add <code>alt=""</code> to genuinely decorative images and real text to meaningful ones — payment
+  method logos should name the method. While in the template, normalise the theme's <code>alt = "…"</code>
+  spacing to <code>alt="…"</code>; it is valid HTML5 and carries no SEO cost, but it breaks naive
+  tooling.</p></div>
+</div>
+
+<h2><span class="n">07</span>Technical housekeeping</h2>
+
+<div class="find m">
+  <h3><span class="tag t-m">Medium</span><span class="id">M4</span> The sitemap is stale and partially malformed</h3>
+  <p><code>lastmod</code> on the only sub-sitemap reads <code>2026-06-01</code> — two months old at the time
+  of audit. It also contains <code>https://myoem.de/?controller=cms</code>, a parameterised junk URL that
+  canonicalises to the homepage and is the site's only canonical mismatch.</p>
+  <div class="fix"><div class="h">Fix</div><p>Schedule regeneration via the PrestaShop cron, filter
+  query-string URLs out of the generator, and resubmit in Search Console alongside the H3 cleanup.</p></div>
+</div>
+
+<div class="find m">
+  <h3><span class="tag t-m">Medium</span><span class="id">M5</span> The CDN is accelerating nothing</h3>
+  <p>Every page returns <code>Cache-Control: no-store, no-cache, must-revalidate</code> with
+  <code>cf-cache-status: DYNAMIC</code>. Cloudflare passes every single HTML request through to origin. This
+  is PrestaShop's default for session-bearing pages and it is safe, but it means the CDN in front of the shop
+  provides zero HTML acceleration — which is exactly the constraint showing up as 1.5 s category TTFB.</p>
+  <div class="fix"><div class="h">Fix</div><p>Cloudflare Cache Rules with cache-bypass on
+  cart/checkout/account cookies, so anonymous category and product HTML can be edge-cached while logged-in
+  and session-bearing traffic continues to hit origin.</p></div>
+</div>
+
+<div class="find m">
+  <h3><span class="tag t-m">Low</span><span class="id">L1</span> robots.txt has two competing groups and ~60 dead rules</h3>
+  <p>A Cloudflare-managed block (<code>Content-Signal</code>, <code>Allow: /</code>) is followed by the
+  PrestaShop-generated block carrying the real <code>Disallow</code> rules. Google merges same-agent groups
+  per RFC 9309 so this works <em>today</em>, but not every crawler does, and the file is fragile to
+  regeneration.</p>
+  <p>Separately, every <code>Disallow: /*de/…</code> and <code>Disallow: /*en/…</code> rule — around 60 of
+  them — targets a path prefix that does not exist. Both <code>https://myoem.de/de/</code> and
+  <code>/en/</code> return 404; the shop serves German at the root. These are leftovers from a multi-store or
+  multi-language configuration and they risk masking real rules.</p>
+  <div class="fix"><div class="h">Fix</div><p>Merge into a single <code>User-agent: *</code> group and delete
+  the dead prefixes. Note that <code>llms.txt</code> is absent — it is ignored by Google Search and is only
+  worth adding if the H5 fetcher policy is relaxed.</p></div>
+</div>
+
+<h2><span class="n">08</span>Rendering &amp; above the fold</h2>
+
+<p>Captured at four viewports — desktop 1920, laptop 1366, tablet 768 and mobile (375×812 at 2× device pixel
+ratio). Tablet and laptop showed no layout defects and are not reproduced here.</p>
+
+<figure>{{IMG:desktop}}
+  <figcaption><b>Desktop, 1920×1080.</b> Trust seals, search, category rail and the hero all clear the fold —
+  the desktop first screen does its job. Note the product grid immediately below the hero, rendering as empty
+  grey placeholders at capture time: that is the lazy-load and missing-dimensions behaviour behind the CLS
+  failure, caught in the act.</figcaption></figure>
+
+<figure class="phone">{{IMG:mobile}}
+  <figcaption><b>Mobile, 375×812.</b> The first 288 px — 35% of the screen — is chrome before anything sells:
+  a trust bar wrapping to two lines, the header row, and a full-width search field. The hero and two product
+  tiles do follow within the first screen; the <code>&lt;h1&gt;</code> does not.</figcaption></figure>
+
+<div class="find m">
+  <h3><span class="tag t-m">Medium</span><span class="id">M7</span> A third of the mobile first screen sells nothing</h3>
+  <p>On a 375×812 viewport the hero banner does not begin until <b>y = 288 px</b>. Above it sit a trust bar
+  that wraps to two full lines, the header row, and a full-width search field. The <code>&lt;h1&gt;</code>
+  does not appear on the first screen at all, and the first visible heading — "Unsere Empfehlungen" — lands
+  at roughly y = 740 px, right at the bottom edge.</p>
+
+  <div class="evi"><div class="h">Automated checks</div><ul>
+    <li>Viewport meta tag — <span class="ok">present</span> (<code>width=device-width, initial-scale=1</code>)</li>
+    <li>Horizontal scroll on mobile — <span class="ok">none</span>, the responsive grid is sound</li>
+    <li><code>&lt;h1&gt;</code> visible above the fold — <span class="no">no</span></li>
+    <li>Named primary CTA selector above the fold — <span class="no">no</span></li>
+    <li>Base font size — <span class="warn-t">14 px</span>, below the 16 px threshold</li>
+  </ul></div>
+
+  <div class="callout note"><b>Scope note.</b> The automated pass recorded this as "no primary CTA above the
+  fold", which reads more severely than the capture supports: the hero's <em>Sofort herunterladen</em> button
+  and its "Ab 14,95 €" price do clear the fold, as do two product tiles below it. The check looks for a named
+  CTA selector, which the hero banner link does not match. The finding is therefore scoped here to what the
+  screenshot actually proves — 35% of the first screen spent on chrome, and no <code>&lt;h1&gt;</code> in
+  view — and rated Medium rather than High.</div>
+
+  <div class="fix"><div class="h">Fix</div>
+  <p>Collapse the trust bar to a single line on mobile — icons plus two words each, or a horizontal scroll
+  strip. Reduce header vertical padding. Raise the hero so its price and CTA sit higher in the first screen,
+  and move the H1 into or above the hero region as live text.</p></div>
+</div>
+
+<div class="find m">
+  <h3><span class="tag t-m">Medium</span><span class="id">M8</span> Base font size is 14 px</h3>
+  <p>Below the 16 px baseline for comfortable mobile reading, and it trips Lighthouse's "Document uses
+  legible font sizes" audit. With a 738-word median page, 14 px raises reading effort on exactly the pages
+  that are meant to do the selling — the long-form product copy that is one of this site's genuine
+  strengths.</p>
+  <div class="fix"><div class="h">Fix</div><p>Raise the body base to 16 px and let component styles scale
+  from it rather than overriding individually.</p></div>
+</div>
+
+<h2><span class="n">09</span>Remediation plan</h2>
+
+<h3>Phase 1 — week 1</h3>
+<p>Five items. Four of them are configuration rather than code, and together they are the difference between
+a 61 and roughly a 73.</p>
+<ol>
+  <li><b>Fix the breadcrumb newline</b> (H1) — translation string plus the defensive Smarty escape. 15 min.</li>
+  <li><b>Strip the AI scaffolding</b> (H2) — nine indexable titles first, then the full DB sweep. 1–2 h.</li>
+  <li><b>Add security headers</b> (H4) — Cloudflare Transform Rules, HSTS last. 20 min.</li>
+  <li><b>Decide the AI crawler policy</b> (H5) — 15 min once the decision is made.</li>
+  <li><b>Add <code>width</code>/<code>height</code> to images</b> (H6) — template-level, fixes the only
+  failing Core Web Vital. ~2 h.</li>
+</ol>
+
+<h3>Phase 2 — weeks 2–3</h3>
+<ol>
+  <li><b>Clean up the sitemap</b> (H3, M4) — exclude noindex products, drop the junk URL, cron the
+  regeneration, resubmit. ~1 h.</li>
+  <li><b>Resolve the <code>/id-angebote/</code> duplicate tree</b> (H3) — redirect or delete, per product.
+  4–8 h. Also clears most of M1.</li>
+  <li><b>Add <code>AggregateRating</code></b> (H8) — 1–2 h.</li>
+  <li><b>Defer the chat widget</b> (H7) — load Smartsupp on first interaction. ~2 h.</li>
+  <li><b>Reduce category weight and TTFB</b> (H9) — paginate listings, add Cloudflare Cache Rules, profile
+  the 20 s outlier. 4–8 h.</li>
+  <li><b>Preload the mobile hero banner</b> — homepage mobile LCP has only 64 ms of headroom. The LCP element
+  is <code>modules/…rbanner/views/img/mobile_Bundle-Angebote_20260513181524.webp</code>; preload it and make
+  sure it is never lazy-loaded. 30 min.</li>
+  <li><b>Trim 87 over-long meta descriptions</b> (M2) — 2–3 h.</li>
+</ol>
+
+<h3>Phase 3 — month 2</h3>
+<ol>
+  <li><b>Strengthen Organization schema and E-E-A-T</b> (M3) — <code>sameAs</code>,
+  <code>contactPoint</code>, <code>address</code>, <code>vatID</code>. ~2 h.</li>
+  <li><b>Fix the mobile first screen</b> (M7) and <b>raise the base font to 16 px</b> (M8). 4–5 h.</li>
+  <li><b>Image alt pass</b> (M6) — decorative vs. meaningful, and normalise the attribute spacing. 3–4 h.</li>
+  <li><b>Expand 27 thin pages</b> (L2) — system requirements, activation and delivery detail, licence-type
+  explanation. 4–6 h.</li>
+  <li><b>Fix 14 under-length titles</b> (L3) — 1 h.</li>
+  <li><b>Tidy robots.txt</b> (L1) — 30 min.</li>
+</ol>
+
+<h3>Phase 4 — ongoing</h3>
+<ol>
+  <li><b>Close the measurement gaps.</b> Configure a Google API key for PSI and CrUX, and Search Console and
+  GA4 access if available, then re-run for real field CWV data.</li>
+  <li><b>Capture an SEO drift baseline</b> after Phase 1 lands, and re-check before each deploy. A breadcrumb
+  regression of exactly this kind is what a baseline catches automatically.</li>
+  <li><b>Add a pre-publish content guard.</b> The scaffolding leak means AI-drafted copy is reaching the back
+  office unreviewed. Reject <code>#</code>, <code>Meta-Titel</code>, <code>Zeichenanzahl</code>,
+  <code>Hier ist</code>, <code>**</code> and newlines in <code>meta_title</code> and
+  <code>meta_description</code> — a DB trigger, a BO override, or at minimum a checklist.</li>
+  <li><b>Track after Phase 1:</b> breadcrumb rich results in Search Console → Enhancements; impressions and
+  CTR on the 9 pages with previously broken titles; the sitemap indexed/submitted ratio after the noindex
+  cleanup; referral traffic from ChatGPT and Perplexity if crawler access is opened.</li>
+</ol>
+
+<h3>Expected score movement</h3>
+<div class="tw"><table>
+<thead><tr><th>Stage</th><th>Actions</th><th>Projected score</th></tr></thead>
+<tbody>
+<tr><td>Today</td><td>—</td><td class="num"><b>61</b></td></tr>
+<tr><td>After Phase 1</td><td>Breadcrumbs, scaffolding, headers, AI policy, CLS</td><td class="num"><b>~73</b></td></tr>
+<tr><td>After Phase 2</td><td>Sitemap, duplicate tree, ratings, page weight</td><td class="num"><b>~81</b></td></tr>
+<tr><td>After Phase 3</td><td>E-E-A-T, content, images, mobile fold</td><td class="num"><b>~87</b></td></tr>
+</tbody></table></div>
+
+<div class="callout warn"><b>These projections assume the AI crawler policy is relaxed for user-initiated
+fetchers.</b> If AI blocking is retained as a deliberate business choice, subtract roughly 6 points from each
+figure — with no loss whatsoever of Google or Bing visibility. That is a legitimate trade, but it should be
+made knowingly rather than absorbed as a bad score.</div>
+
+<h2><span class="n">10</span>Coverage &amp; method</h2>
+
+<p>Health score weighting, and what each category contributed:</p>
+
+<div class="tw"><table>
+<thead><tr><th>Category</th><th>Weight</th><th>Score</th><th>Weighted</th></tr></thead>
+<tbody>
+<tr><td>Technical SEO</td><td class="num">22%</td><td class="num">68</td><td class="num">14.96</td></tr>
+<tr><td>Content Quality</td><td class="num">23%</td><td class="num">58</td><td class="num">13.34</td></tr>
+<tr><td>On-Page SEO</td><td class="num">20%</td><td class="num">72</td><td class="num">14.40</td></tr>
+<tr><td>Schema / Structured Data</td><td class="num">10%</td><td class="num">55</td><td class="num">5.50</td></tr>
+<tr><td>Performance (CWV)</td><td class="num">10%</td><td class="num">55</td><td class="num">5.50</td></tr>
+<tr><td>AI Search Readiness</td><td class="num">10%</td><td class="num">35</td><td class="num">3.50</td></tr>
+<tr><td>Images</td><td class="num">5%</td><td class="num">68</td><td class="num">3.40</td></tr>
+</tbody>
+<tfoot><tr><td>Total</td><td class="num">100%</td><td></td><td class="num">60.6</td></tr></tfoot>
+</table></div>
+
+<h4>What was measured, and what was not</h4>
+<div class="tw"><table>
+<thead><tr><th>Source</th><th>Status</th></tr></thead>
+<tbody>
+<tr><td>Crawl — 500 pages from <code>1_de_0_sitemap.xml</code> (535 declared)</td><td class="ok">Complete</td></tr>
+<tr><td>robots.txt and sitemap analysis</td><td class="ok">Complete</td></tr>
+<tr><td>On-page, schema, content and internal-link analysis</td><td class="ok">Complete</td></tr>
+<tr><td>Live AI-crawler access probes</td><td class="ok">Complete</td></tr>
+<tr><td>Security headers, redirects, cloaking checks</td><td class="ok">Complete</td></tr>
+<tr><td>Lab Core Web Vitals — 3 page types × 2 devices</td><td class="ok">Measured</td></tr>
+<tr><td>Screenshots — 4 viewports</td><td class="ok">Captured</td></tr>
+<tr><td><b>INP</b></td><td class="warn-t">Not measurable in a lab — TBT used as proxy</td></tr>
+<tr><td><b>CrUX field data</b></td><td class="no">Not fetched — API returned 403, no key configured</td></tr>
+<tr><td><b>PageSpeed Insights / Lighthouse scores</b></td><td class="no">Not fetched — API returned 429, no key configured</td></tr>
+<tr><td><b>Backlink profile</b></td><td class="no">Not fetched — no Moz or Bing credentials</td></tr>
+<tr><td><b>Search Console / GA4</b></td><td class="no">Not fetched — no credentials</td></tr>
+</tbody></table></div>
+
+<p>Closing the last four rows requires only a Google API key for PSI and CrUX plus, if available, Search
+Console and GA4 access. Everything else in this report is a direct measurement of the live site and is
+reproducible.</p>
+
+<footer>
+  <p><b>myOEM SEO Audit</b> · 31 July 2026 · Prepared from a live crawl of
+  <a href="https://myoem.de">myoem.de</a>.</p>
+  <p>500 pages crawled from the declared sitemap. Core Web Vitals measured in headless Chromium with
+  Lighthouse-equivalent mobile emulation (Pixel 6, Slow 4G at 1.6 Mbps / 150 ms RTT, 4× CPU throttling);
+  these are lab measurements, not CrUX field data. Image and alt-text percentages come from a 100-page random
+  sample of 4,760 <code>&lt;img&gt;</code> tags. Crawler access was probed live by user agent against the
+  production site. Screenshots are unretouched. Raw data, the full page lists and the per-category findings
+  are in <code>crawl-results.json</code>, <code>cwv-results.json</code> and <code>findings/</code>.</p>
+  <p>Platform at time of audit: PrestaShop 9.0.3, theme <code>v1_electron_1child</code>, behind Cloudflare,
+  single language (<code>de</code>).</p>
+</footer>
+
+</div>
