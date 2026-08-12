@@ -1,0 +1,368 @@
+{
+  "summary": {
+    "health_score": 61,
+    "business_type": "E-commerce — digital software licences (Microsoft Windows/Office/Server, antivirus), German market, single language (de), PrestaShop 9.0.3 behind Cloudflare",
+    "audit_date": "2026-07-31",
+    "pages_crawled": 500,
+    "top_findings": [
+      "BreadcrumbList JSON-LD is invalid on 498 of 500 pages — an unescaped newline in the 'Home' label breaks the JSON, losing every breadcrumb rich result sitewide",
+      "212 of 500 sitemap URLs (42%) are noindex, nofollow — all products under /id-angebote/ and /gh-angebote/",
+      "AI-generation scaffolding is live in production: literal '# Meta-Titel' and 'Zeichenanzahl:' in 14 title tags (9 indexable) and in visible body text on ~11% of sampled product pages",
+      "No security headers whatsoever — no HSTS, CSP, X-Content-Type-Options, X-Frame-Options, Referrer-Policy or Permissions-Policy",
+      "Cloudflare returns HTTP 403 to user-initiated AI fetchers (ChatGPT-User, Claude-User, PerplexityBot), eliminating AI-answer citability",
+      "CLS fails on homepage mobile (0.104) and category desktop (0.151); mobile TBT is 567–615 ms across all page types, predicting INP failure"
+    ],
+    "quick_wins": [
+      "Fix the breadcrumb newline — one Smarty filter plus one translation string, restores rich results on 498 pages (~15 min)",
+      "Strip '# Meta-Titel' scaffolding from 14 title tags and affected body copy (~1 h)",
+      "Exclude noindex products and the ?controller=cms junk URL from the sitemap generator (~30 min)",
+      "Add security headers via Cloudflare Transform Rules — no code deploy (~20 min)",
+      "Add AggregateRating to Product schema — review data already exists and is displayed on-page (~1 h)",
+      "Add width/height to images to fix failing CLS — template change, not per-product (~2 h)"
+    ]
+  },
+  "categories": [
+    {
+      "name": "Technical SEO",
+      "score": 68,
+      "weight": 22,
+      "what_works": [
+        "All redirects are clean single hops: http→https, www→non-www, /index.php→/ all 301",
+        "Zero broken URLs — all 500 crawled sitemap URLs returned HTTP 200, no 4xx/5xx, no redirect chains",
+        "Unknown paths return a correct hard 404, not a soft 200",
+        "Canonical tags present on 100% of pages and self-referencing",
+        "Faceted navigation canonicalises correctly (?order= and #/filter collapse to the clean URL; ?page=2 self-canonicals)",
+        "No cloaking — Googlebot receives a byte-identical response to a browser",
+        "Consistent lang='de' across all 500 pages, matching the single-language setup"
+      ],
+      "findings": [
+        {
+          "title": "212 sitemap URLs are noindex, nofollow",
+          "severity": "High",
+          "description": "42% of crawled sitemap URLs serve <meta name=\"robots\" content=\"noindex, nofollow\">. All are products: 177 under /id-angebote/, 32 under /gh-angebote/, 2 under /angebote-preisvergleiche/, 1 under /windows-11/. Google is asked to crawl URLs it is then told not to index, and the nofollow blocks internal link equity.",
+          "recommendation": "Exclude noindex products from the PrestaShop sitemap generator, then decide whether the /id-angebote/ duplicate tree should exist at all — 301-redirect to the canonical category URL or delete."
+        },
+        {
+          "title": "No security headers on any response",
+          "severity": "High",
+          "description": "Strict-Transport-Security, Content-Security-Policy, X-Content-Type-Options, X-Frame-Options, Referrer-Policy and Permissions-Policy are all absent. For a shop handling payment flows this is both a security gap and a Lighthouse Best Practices penalty.",
+          "recommendation": "Add via Cloudflare Transform Rules (Modify Response Header). Start with X-Content-Type-Options: nosniff, Referrer-Policy: strict-origin-when-cross-origin and X-Frame-Options: SAMEORIGIN; add HSTS last, after confirming valid HTTPS on every subdomain."
+        },
+        {
+          "title": "HTML is never cacheable at the edge",
+          "severity": "Medium",
+          "description": "Every page returns Cache-Control: no-store, no-cache, must-revalidate with cf-cache-status: DYNAMIC. Cloudflare caches no HTML at all, so every page view reaches the PrestaShop origin. This explains the 1.5 s category-page TTFB.",
+          "recommendation": "Add Cloudflare Cache Rules to edge-cache anonymous category and product HTML, with cache-bypass on cart, checkout and account cookies. Largest single TTFB win available."
+        },
+        {
+          "title": "Sitemap is stale and contains a junk URL",
+          "severity": "Medium",
+          "description": "lastmod on the only sub-sitemap is 2026-06-01, two months old at audit date. It also contains https://myoem.de/?controller=cms, a parameterised URL that canonicalises to the homepage. Note the sitemap lives at /1_index_sitemap.xml — /sitemap.xml returns 404.",
+          "recommendation": "Schedule regeneration via PrestaShop cron, filter query-string URLs out of the generator, and resubmit in Search Console."
+        },
+        {
+          "title": "Two conflicting User-agent: * groups in robots.txt",
+          "severity": "Medium",
+          "description": "A Cloudflare-managed block (Content-Signal, Allow: /) is followed by the PrestaShop-generated block containing the real Disallow rules. Google merges same-agent groups per RFC 9309 so this currently works, but not all crawlers do, and the file is fragile to regeneration.",
+          "recommendation": "Merge into a single User-agent: * group."
+        },
+        {
+          "title": "Roughly 60 dead robots.txt rules",
+          "severity": "Low",
+          "description": "Every Disallow: /*de/... and /*en/... rule targets a path prefix that does not exist — https://myoem.de/de/ and /en/ both return 404. The shop serves German at the root. These are leftovers from a multi-store or multi-language configuration.",
+          "recommendation": "Remove them; they add noise and risk masking real rules."
+        }
+      ]
+    },
+    {
+      "name": "Content Quality",
+      "score": 58,
+      "weight": 23,
+      "what_works": [
+        "Content depth is genuinely strong — median 738 words per page, only 4 of 500 pages under 300 words",
+        "Every page has a meta description — zero missing across 500 pages",
+        "German copy is substantive and product-specific rather than spun boilerplate"
+      ],
+      "findings": [
+        {
+          "title": "AI-generation scaffolding is live on the site",
+          "severity": "High",
+          "description": "Raw prompt/response artefacts were shipped into production fields. 14 pages carry the literal string '# Meta-Titel' inside <title> (9 of them indexable and eligible to appear in Google results exactly as shown); 38 pages have literal newlines in <title>; 29 have markdown heading syntax. Of 120 product pages scanned for visible body text, 13 (10.8%) contain 'Meta-Titel' and 2 also contain 'Hier ist'. Examples: '# Meta-Titel (58 Zeichen):\\n\\nBitdefender Antivirus Plus 2025...' and '# Meta-Titel\\n\\nWindows Server 2019 Datacenter\\n\\nZeichenanzahl: 3...'.",
+          "recommendation": "Fix the affected product meta fields in the back office, then run a DB sweep across ps_product_lang for meta_title/meta_description/description matching '#|Meta-Titel|Zeichenanzahl|Hier ist' or containing newlines. Back up before any bulk update."
+        },
+        {
+          "title": "Duplicate meta descriptions on 119 pages",
+          "severity": "Medium",
+          "description": "36 description strings are reused across 119 pages — one Windows 10 Pro description appears on 12 pages, one Windows 10 Home description on 7. The concentration is in the noindex /id-angebote/ set: among the 288 indexable pages only 2 share a description.",
+          "recommendation": "Largely resolved by fixing the /id-angebote/ duplicate tree. Write unique descriptions for any indexable pages that remain duplicated."
+        },
+        {
+          "title": "Weak E-E-A-T signals",
+          "severity": "Medium",
+          "description": "No sameAs links, no ContactPoint, no postal address and no company credentials in structured data. For a software licence reseller — a category where buyers actively scrutinise legitimacy — trust markup is disproportionately valuable.",
+          "recommendation": "Extend Organization schema with sameAs, contactPoint, address and vatID, and surface Impressum details as marked-up data."
+        },
+        {
+          "title": "27 pages under 500 words",
+          "severity": "Low",
+          "description": "27 pages fall below 500 words against a 738-word median. These are outliers rather than a pattern.",
+          "recommendation": "Bring to parity with system requirements, activation/delivery details and licence-type explanations."
+        }
+      ]
+    },
+    {
+      "name": "On-Page SEO",
+      "score": 72,
+      "weight": 20,
+      "what_works": [
+        "100% title coverage and 100% meta description coverage across 500 pages",
+        "499 of 500 pages have exactly one <h1> — no multi-H1 pages anywhere",
+        "Titles on indexable pages are near-unique — only 4 pages across 2 strings duplicated",
+        "Internal linking is healthy — median 34 internal links per page and zero orphan pages",
+        "240 of 288 indexable pages sit in the ideal 30–60 character title band"
+      ],
+      "findings": [
+        {
+          "title": "38 titles contain literal newline characters",
+          "severity": "High",
+          "description": "Beyond the 14 '# Meta-Titel' cases, newlines in title tags cause unpredictable SERP rendering and indicate the same paste-from-markdown workflow.",
+          "recommendation": "Strip newlines from all meta_title values and add a validation guard against them."
+        },
+        {
+          "title": "87 indexable pages have meta descriptions over 160 characters",
+          "severity": "Medium",
+          "description": "These are truncated in the SERP. The descriptions are otherwise well written, so trimming is a purely mechanical CTR improvement.",
+          "recommendation": "Trim to approximately 155 characters, keeping the key benefit and call to action in the visible portion."
+        },
+        {
+          "title": "14 indexable titles under 30 characters",
+          "severity": "Low",
+          "description": "Examples: 'Office 2019 Home and Student', 'Windows Server 2022 Essentials'. These leave SERP real estate unused.",
+          "recommendation": "Add a qualifier and brand, e.g. 'Office 2019 Home and Student kaufen | Sofort-Download | myOEM'."
+        },
+        {
+          "title": "4 titles exceed 70 characters",
+          "severity": "Low",
+          "description": "These will be truncated in search results.",
+          "recommendation": "Trim to under 60 characters."
+        }
+      ]
+    },
+    {
+      "name": "Schema / Structured Data",
+      "score": 55,
+      "weight": 10,
+      "what_works": [
+        "Product schema on all 438 product pages, and unusually complete — sku, mpn, brand, category, image plus a full offers node with price, priceCurrency, priceValidUntil, availability, shippingDetails and hasMerchantReturnPolicy covering 27 EU countries with a 14-day window. Satisfies Google merchant listing requirements.",
+        "Organization, WebPage and WebSite schema on all 500 pages, including a correctly formed SearchAction sitelinks searchbox target",
+        "ItemList on 57 category pages",
+        "Zero pages without JSON-LD"
+      ],
+      "findings": [
+        {
+          "title": "BreadcrumbList JSON-LD invalid on 498 of 500 pages",
+          "severity": "High",
+          "description": "The 'Home' breadcrumb label carries a trailing newline, emitted raw inside a JSON string literal. Literal control characters are illegal in JSON strings, so every parser — including Google's — discards the whole block. Confirmed on 498/500 pages with the identical error 'Invalid control character at: line 8 column 28'. Only breadcrumb position 1 is affected; positions 2+ are clean. Emitted from themes/v1_electron_1child/templates/_partials/microdata/head-jsonld.tpl:81 where {$path.title} is interpolated with no escaping.",
+          "recommendation": "Two-part fix. (1) Root cause: Back Office → International → Translations → Shop.Theme.Global → 'Home', remove the trailing newline. (2) Defensive: change to \"name\": \"{$path.title|strip|escape:'javascript':'UTF-8'}\" and \"item\": \"{$path.url|escape:'javascript':'UTF-8'}\". Then make cc and re-test in Google Rich Results Test."
+        },
+        {
+          "title": "No AggregateRating anywhere despite visible review data",
+          "severity": "High",
+          "description": "Product pages visibly render review counts (e.g. '11 Bewertungen' on /id-angebote/1240-windows-10-home.html), yet zero products carry aggregateRating or review in structured data. Review stars are among the highest-CTR rich results in e-commerce and the underlying data already exists in the shop.",
+          "recommendation": "Add aggregateRating (ratingValue, reviewCount, bestRating) to the Product node, sourced from the existing review module. Emit only where genuine reviews exist and are visible on the page."
+        },
+        {
+          "title": "Organization schema is minimal",
+          "severity": "Medium",
+          "description": "Only name, url and logo are present. Missing sameAs, contactPoint, address and vatID. For a German shop, address and vatID are strong legitimacy signals and feed knowledge-panel eligibility.",
+          "recommendation": "Extend the Organization node with sameAs, contactPoint, PostalAddress and vatID."
+        },
+        {
+          "title": "HTML entities inside JSON-LD string values",
+          "severity": "Low",
+          "description": "The WebPage name emits 'Software Günstig Online Kaufen | Lizenzschlüssel &amp; Mehr'. JSON-LD is not HTML and does not decode entities, so the escaped form can surface directly in rich results. Same root-cause class as the breadcrumb bug — HTML-oriented output applied to a JSON context.",
+          "recommendation": "Decode entities before emitting into JSON-LD."
+        }
+      ]
+    },
+    {
+      "name": "Performance (CWV)",
+      "score": 55,
+      "weight": 10,
+      "what_works": [
+        "No render-blocking scripts in <head> — all 34 external scripts are body-loaded, giving a healthy 756 ms FCP on throttled mobile",
+        "11 preload/preconnect/dns-prefetch resource hints already in place",
+        "LCP passes on every page type measured (648–2,436 ms)",
+        "Hero imagery already served as WebP"
+      ],
+      "findings": [
+        {
+          "title": "CLS fails on homepage mobile (0.104) and category desktop (0.151)",
+          "severity": "High",
+          "description": "Measured with Lighthouse-equivalent emulation. Homepage desktop is borderline at 0.091. Root cause: 28.5% of images (1,358 of 4,760 sampled) have no width/height attributes, so the browser cannot reserve space and content jumps as images load.",
+          "recommendation": "Add intrinsic width/height (or aspect-ratio CSS) to all product and banner images. This is a template change in themes/v1_electron_1child/, not a per-product edit. Highest-value performance fix."
+        },
+        {
+          "title": "Mobile TBT is 567–615 ms across all page types",
+          "severity": "High",
+          "description": "13–19 long tasks per page on throttled mobile. TBT above roughly 600 ms is a strong predictor of INP failure. Desktop registers 0 ms, so the problem is purely CPU-bound and only surfaces on real mobile hardware. The homepage issues 48 script requests totalling 176 KB across 34 external scripts and 18 inline blocks.",
+          "recommendation": "Defer the Smartsupp chat widget (three separate hosts) until user interaction, audit tvcms* module scripts for unused bundles, and consolidate inline blocks."
+        },
+        {
+          "title": "Category pages take 1.5–1.6 s server time",
+          "severity": "High",
+          "description": "Category TTFB of 1,564–1,614 ms consumes most of the LCP budget before rendering starts, versus 430 ms for the homepage. One product page, /id-angebote/1478-microsoft-excel-2019-multi-esd.html, took 20.09 s — likely a stock or combination lookup timing out. Sitewide TTFB across 500 pages: p50 0.74 s, p75 0.80 s, p95 1.15 s.",
+          "recommendation": "Edge-cache anonymous category and product HTML at Cloudflare, and profile the 20 s outlier directly."
+        },
+        {
+          "title": "HTML documents are very heavy",
+          "severity": "High",
+          "description": "Median 203 KB, p95 264 KB, max 642 KB (/63-office-pakete). 495 of 500 pages exceed 150 KB. Category pages render 240 <img> tags in a single document. Measured homepage transfer on mobile: 97 requests, 806 KB (420 KB images, 176 KB scripts).",
+          "recommendation": "Paginate or lazy-render category listings and reduce products rendered server-side per page."
+        },
+        {
+          "title": "Homepage mobile LCP has only 64 ms of headroom",
+          "severity": "Medium",
+          "description": "2,436 ms against a 2,500 ms threshold. The LCP element is the mobile hero banner (modules/…rbanner/views/img/mobile_Bundle-Angebote_20260513181524.webp). Any regression pushes it into 'needs improvement'.",
+          "recommendation": "Preload the mobile hero banner and ensure it is not lazy-loaded."
+        },
+        {
+          "title": "No CrUX field data or INP measurement",
+          "severity": "Info",
+          "description": "CrUX API returned HTTP 403 and PageSpeed Insights HTTP 429 — no Google API key is configured. INP cannot be measured in a lab; TBT was used as its proxy.",
+          "recommendation": "Configure a Google API key and run pagespeed_check.py and crux_history.py. The site likely has an origin-level CrUX record given its traffic."
+        }
+      ]
+    },
+    {
+      "name": "AI Search Readiness",
+      "score": 35,
+      "weight": 10,
+      "what_works": [
+        "Traditional search is completely unaffected — Googlebot and bingbot receive full access with a byte-identical response to a browser",
+        "Google AI Overviews still work: they are generated from the standard Google index via Googlebot, not Google-Extended",
+        "OAI-SearchBot (OpenAI's search crawler, distinct from its training crawler) is allowed through with HTTP 200",
+        "Content signals declared explicitly and correctly: Content-Signal: search=yes, ai-train=no, use=reference",
+        "Content is inherently citable — 738-word median depth and complete Product schema with prices and availability"
+      ],
+      "findings": [
+        {
+          "title": "Cloudflare returns HTTP 403 to user-initiated AI fetchers",
+          "severity": "High",
+          "description": "ChatGPT-User, Claude-User and PerplexityBot all receive 403. These are user-initiated retrieval agents that fire when a real person asks an assistant a question — the AI equivalent of a SERP click — not training crawlers. A customer asking ChatGPT 'wo kann ich günstig Windows 11 Pro kaufen?' cannot have myoem.de fetched, quoted or linked. Critically, these three have no robots.txt group at all; they fall through to User-agent: * which says Allow: /. The 403 comes from Cloudflare's managed AI-bot blocking, which overrides the stated robots.txt policy. Training crawlers (GPTBot, ClaudeBot, CCBot, Google-Extended, Bytespider, Applebot-Extended, meta-externalagent, Amazonbot) are also blocked — that part is a reasonable IP-protection stance costing nothing in search visibility.",
+          "recommendation": "In Cloudflare → Security → Bots, remove ChatGPT-User, Claude-User and PerplexityBot from the block list while leaving GPTBot, ClaudeBot, CCBot and Google-Extended blocked. This preserves the anti-training position at zero cost to AI-referral visibility. If blocking everything is a considered business decision, document it and treat this score as intentional."
+        },
+        {
+          "title": "robots.txt and edge behaviour disagree",
+          "severity": "Medium",
+          "description": "The Cloudflare WAF blocks agents that robots.txt permits. Crawler operators reading robots.txt will conclude they are allowed, then receive 403s.",
+          "recommendation": "Align the two: if an agent should be blocked, give it an explicit robots.txt group as well as the WAF rule."
+        },
+        {
+          "title": "No FAQ schema or direct-answer passages",
+          "severity": "Medium",
+          "description": "Product copy is descriptive rather than Q&A-shaped, and there is no FAQPage markup for the questions this category generates — licence legality, activation, delivery time, transferability, single-PC vs volume.",
+          "recommendation": "Add FAQPage schema on product and category pages, and a 40–60 word plain-language summary near the top of each product page. Both help Google as well as AI systems, so they are worth doing regardless of crawler policy."
+        },
+        {
+          "title": "No llms.txt",
+          "severity": "Low",
+          "description": "https://myoem.de/llms.txt returns 404. This is an optional, non-standard convention ignored by Google Search.",
+          "recommendation": "Only worth adding if the fetcher policy is relaxed — publishing a content guide for agents that are hard-blocked at the edge accomplishes nothing."
+        }
+      ]
+    },
+    {
+      "name": "Images",
+      "score": 68,
+      "weight": 5,
+      "what_works": [
+        "Product images are properly described — thumbnails consistently carry meaningful German alt text",
+        "Lazy loading is in use via loading='lazy' and a custom-lazy class with data-src",
+        "WebP is in use for slider and banner assets"
+      ],
+      "findings": [
+        {
+          "title": "28.5% of images lack width/height attributes",
+          "severity": "High",
+          "description": "1,358 of 4,760 sampled <img> tags have no intrinsic dimensions, forcing layout shift as images load. This is the direct cause of the measured CLS failures (0.104 homepage mobile, 0.151 category desktop).",
+          "recommendation": "Add width/height or aspect-ratio in the theme templates. Higher priority than the alt-text work."
+        },
+        {
+          "title": "20.8% of images have no alt attribute",
+          "severity": "Medium",
+          "description": "990 of 4,760 sampled tags. The gap is concentrated in theme chrome — cart icons, PayPal and payment badges from themes/v1_electron_1/assets/img/ — not product imagery. Because these repeat on every page the percentage overstates the editorial problem.",
+          "recommendation": "Add alt=\"\" to genuinely decorative images (correct for accessibility) and real alt text to meaningful ones — payment method logos should name the method."
+        },
+        {
+          "title": "Non-standard alt attribute formatting",
+          "severity": "Low",
+          "description": "The theme emits alt = \"…\" with spaces around the equals sign. This is valid HTML5 and parsers handle it correctly, so there is no SEO impact, but it breaks naive tooling.",
+          "recommendation": "Normalise to alt=\"…\" in the theme templates."
+        }
+      ]
+    }
+  ],
+  "action_plan": {
+    "phases": [
+      {
+        "name": "Phase 1: Critical Fixes",
+        "timeframe": "Week 1",
+        "items": [
+          "Fix broken BreadcrumbList JSON-LD — remove the trailing newline from the 'Home' translation and add |strip|escape:'javascript':'UTF-8' in head-jsonld.tpl:81 (15 min)",
+          "Remove AI-generation scaffolding from 14 title tags and affected body copy, then DB-sweep ps_product_lang for the same markers (1–2 h)",
+          "Add security headers via Cloudflare Transform Rules — nosniff, Referrer-Policy, X-Frame-Options, Permissions-Policy, then HSTS last (20 min)",
+          "Decide the AI crawler policy — recommended: unblock ChatGPT-User, Claude-User and PerplexityBot, keep training crawlers blocked (15 min)",
+          "Add width/height to images in theme templates to fix failing CLS (2 h)"
+        ]
+      },
+      {
+        "name": "Phase 2: High-Impact Improvements",
+        "timeframe": "Weeks 2-3",
+        "items": [
+          "Clean up the sitemap — exclude noindex products, drop ?controller=cms, schedule cron regeneration, resubmit in GSC (1 h)",
+          "Resolve the /id-angebote/ duplicate product tree — 301-redirect or delete the 209 noindex duplicates (4–8 h)",
+          "Add AggregateRating to Product schema from the existing review data (1–2 h)",
+          "Defer the Smartsupp chat widget until user interaction to cut mobile TBT (2 h)",
+          "Edge-cache anonymous category and product HTML at Cloudflare (2–4 h)",
+          "Paginate or lazy-render category listings to cut 642 KB HTML documents (4–8 h)",
+          "Preload the mobile hero banner to protect the 2,436 ms homepage LCP (30 min)",
+          "Investigate the 20 s TTFB on /id-angebote/1478-microsoft-excel-2019-multi-esd.html (1–2 h)",
+          "Trim 87 over-long meta descriptions to ~155 characters (2–3 h)"
+        ]
+      },
+      {
+        "name": "Phase 3: Content & Authority",
+        "timeframe": "Month 2",
+        "items": [
+          "Extend Organization schema with sameAs, contactPoint, address and vatID (2 h)",
+          "Add FAQPage schema covering licence legality, activation, delivery and transferability (3–4 h)",
+          "Add 40–60 word direct-answer summaries near the top of product pages (4–6 h)",
+          "Fix mobile above-the-fold — collapse the trust bar to one line, reduce header padding, raise the hero (3–4 h)",
+          "Raise base font size from 14 px to 16 px (1 h)",
+          "Expand 27 thin pages under 500 words (4–6 h)",
+          "Fix 14 under-length titles by adding qualifier and brand (1 h)",
+          "Image alt pass — alt='' for decorative chrome, real text for payment logos (3–4 h)",
+          "Tidy robots.txt — merge the two User-agent: * groups, delete ~60 dead /de/ and /en/ rules (30 min)"
+        ]
+      },
+      {
+        "name": "Phase 4: Monitoring & Iteration",
+        "timeframe": "Ongoing",
+        "items": [
+          "Configure a Google API key for PSI and CrUX, plus Search Console and GA4 access, to obtain field CWV and indexation data",
+          "Capture an SEO drift baseline after Phase 1 and run it before each deploy to catch regressions like the breadcrumb bug automatically",
+          "Add a pre-publish content guard rejecting '#', 'Meta-Titel', 'Zeichenanzahl', 'Hier ist', '**' and newlines in meta_title and meta_description",
+          "Track breadcrumb rich results in Search Console Enhancements after the Phase 1 fix",
+          "Monitor impressions and CTR on the 9 pages with previously broken titles",
+          "Watch the sitemap indexed/submitted ratio after the noindex cleanup",
+          "Track referral traffic from ChatGPT and Perplexity if crawler access is opened"
+        ]
+      }
+    ]
+  },
+  "artifacts": {
+    "findings_dir": "findings/",
+    "screenshots_dir": "screenshots/"
+  }
+}

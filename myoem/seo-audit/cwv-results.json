@@ -1,0 +1,268 @@
+{
+ "https://myoem.de/ [mobile]": {
+  "lcp": 2436,
+  "cls": 0.10440191490206753,
+  "fcp": 756,
+  "lcpElement": "IMG src=rbanner/views/img/mobile_Bundle-Angebote_20260513181524.webp",
+  "longTasks": 13,
+  "tbt": 567,
+  "ttfb": 429.59999999403954,
+  "domContentLoaded": 2359.800000011921,
+  "load": 2370.0999999940395,
+  "requestCount": 97,
+  "transferBytes": 825193,
+  "byType": {
+   "link": {
+    "n": 5,
+    "bytes": 148408
+   },
+   "img": {
+    "n": 33,
+    "bytes": 429755
+   },
+   "script": {
+    "n": 48,
+    "bytes": 180023
+   },
+   "xmlhttprequest": {
+    "n": 7,
+    "bytes": 9081
+   },
+   "css": {
+    "n": 2,
+    "bytes": 57926
+   },
+   "iframe": {
+    "n": 1,
+    "bytes": 0
+   },
+   "fetch": {
+    "n": 1,
+    "bytes": 0
+   }
+  }
+ },
+ "https://myoem.de/ [desktop]": {
+  "lcp": 648,
+  "cls": 0.0913907035864666,
+  "fcp": 568,
+  "lcpElement": "IMG src=les/tvcmsslider/views/img/8d34a881d9bfef094808_Slider-1.webp",
+  "longTasks": 0,
+  "tbt": 0,
+  "ttfb": 399.19999998807907,
+  "domContentLoaded": 598.4000000059605,
+  "load": 621.2999999821186,
+  "requestCount": 119,
+  "transferBytes": 1377963,
+  "byType": {
+   "link": {
+    "n": 5,
+    "bytes": 189170
+   },
+   "img": {
+    "n": 54,
+    "bytes": 938920
+   },
+   "script": {
+    "n": 48,
+    "bytes": 180023
+   },
+   "css": {
+    "n": 2,
+    "bytes": 57926
+   },
+   "xmlhttprequest": {
+    "n": 8,
+    "bytes": 11924
+   },
+   "iframe": {
+    "n": 1,
+    "bytes": 0
+   },
+   "fetch": {
+    "n": 1,
+    "bytes": 0
+   }
+  }
+ },
+ "https://myoem.de/62-microsoft-office [mobile]": {
+  "lcp": 1828,
+  "cls": 0.004033731542265581,
+  "fcp": 1668,
+  "lcpElement": "IMG src=/myoem.de/678-home_default/office-2021-professional-plus.jpg",
+  "longTasks": 19,
+  "tbt": 595,
+  "ttfb": 1564,
+  "domContentLoaded": 3567.4000000059605,
+  "load": 3580.9000000059605,
+  "requestCount": 73,
+  "transferBytes": 483653,
+  "byType": {
+   "link": {
+    "n": 6,
+    "bytes": 154059
+   },
+   "img": {
+    "n": 13,
+    "bytes": 40943
+   },
+   "script": {
+    "n": 43,
+    "bytes": 182702
+   },
+   "xmlhttprequest": {
+    "n": 6,
+    "bytes": 48023
+   },
+   "css": {
+    "n": 2,
+    "bytes": 57926
+   },
+   "iframe": {
+    "n": 1,
+    "bytes": 0
+   },
+   "fetch": {
+    "n": 2,
+    "bytes": 0
+   }
+  }
+ },
+ "https://myoem.de/62-microsoft-office [desktop]": {
+  "lcp": 1892,
+  "cls": 0.15068590996384695,
+  "fcp": 1668,
+  "lcpElement": "IMG src=//myoem.de/679-home_default/office-2021-home-and-student.jpg",
+  "longTasks": 0,
+  "tbt": 0,
+  "ttfb": 1613.5,
+  "domContentLoaded": 1831.0999999940395,
+  "load": 1899.5999999940395,
+  "requestCount": 107,
+  "transferBytes": 1114236,
+  "byType": {
+   "link": {
+    "n": 7,
+    "bytes": 172846
+   },
+   "img": {
+    "n": 42,
+    "bytes": 643491
+   },
+   "script": {
+    "n": 44,
+    "bytes": 185670
+   },
+   "css": {
+    "n": 2,
+    "bytes": 57926
+   },
+   "xmlhttprequest": {
+    "n": 7,
+    "bytes": 54303
+   },
+   "iframe": {
+    "n": 1,
+    "bytes": 0
+   },
+   "fetch": {
+    "n": 4,
+    "bytes": 0
+   }
+  }
+ },
+ "https://myoem.de/windows-10/35-windows-10-enterprise.html [mobile]": {
+  "lcp": 1176,
+  "cls": 0.0036561258920839684,
+  "fcp": 1168,
+  "lcpElement": "IMG src=https://myoem.de/53-medium_default/windows-10-enterprise.jpg",
+  "longTasks": 17,
+  "tbt": 615,
+  "ttfb": 867.2999999821186,
+  "domContentLoaded": 3344.0999999940395,
+  "load": 3733.2999999821186,
+  "requestCount": 83,
+  "transferBytes": 487166,
+  "byType": {
+   "link": {
+    "n": 6,
+    "bytes": 136054
+   },
+   "img": {
+    "n": 11,
+    "bytes": 15530
+   },
+   "script": {
+    "n": 44,
+    "bytes": 277048
+   },
+   "css": {
+    "n": 2,
+    "bytes": 57926
+   },
+   "xmlhttprequest": {
+    "n": 10,
+    "bytes": 608
+   },
+   "beacon": {
+    "n": 7,
+    "bytes": 0
+   },
+   "fetch": {
+    "n": 2,
+    "bytes": 0
+   },
+   "iframe": {
+    "n": 1,
+    "bytes": 0
+   }
+  }
+ },
+ "https://myoem.de/windows-10/35-windows-10-enterprise.html [desktop]": {
+  "lcp": 1116,
+  "cls": 0.06843440674646133,
+  "fcp": 1048,
+  "lcpElement": "IMG src=https://myoem.de/53-large_default/windows-10-enterprise.jpg",
+  "longTasks": 0,
+  "tbt": 0,
+  "ttfb": 865.5,
+  "domContentLoaded": 1070.5,
+  "load": 1161.5999999940395,
+  "requestCount": 103,
+  "transferBytes": 1211460,
+  "byType": {
+   "link": {
+    "n": 6,
+    "bytes": 200900
+   },
+   "img": {
+    "n": 30,
+    "bytes": 672431
+   },
+   "script": {
+    "n": 44,
+    "bytes": 277048
+   },
+   "css": {
+    "n": 2,
+    "bytes": 57926
+   },
+   "xmlhttprequest": {
+    "n": 11,
+    "bytes": 3155
+   },
+   "fetch": {
+    "n": 2,
+    "bytes": 0
+   },
+   "beacon": {
+    "n": 7,
+    "bytes": 0
+   },
+   "iframe": {
+    "n": 1,
+    "bytes": 0
+   }
+  }
+ }
+}
